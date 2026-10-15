@@ -1,9 +1,14 @@
 package com.example.kirvana
 
 import android.app.Application
+import com.example.kirvana.di.AppContainer
 
-/**
- * Application entry point. Task 4 adds `lateinit var container: AppContainer`
- * and creates it in onCreate().
- */
-class KirvanaApp : Application()
+class KirvanaApp : Application() {
+    /** Public setter so instrumented tests can swap in a container with fakes. */
+    lateinit var container: AppContainer
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}
