@@ -1,0 +1,915 @@
+### Design system
+style="padding:80px 80px 40px;display:flex;flex-direction:column;gap:32px;width:max-content">
+00 · FOUNDATIONS
+KIRVANA design system · v2 Blue
+Android · Material 3 · Jetpack Compose · 360 × 800dp · single light theme · Inter + Material Symbols Rounded (outlined)
+Colour tokens
+primary
+#2D6BEA · 4.8:1
+primaryContainer
+#E3ECFD
+accent (emphasis only)
+#C8102E · 5.9:1
+accentContainer
+#FBE9EC
+onSurface
+#1C1F26 · 16.7:1
+onSurfaceVariant
+#444B59 · 8.8:1
+outline (UI borders)
+#6B7280 · 4.8:1
+outlineVariant (dividers)
+#D5DAE3 · decorative
+surface
+#FFFFFF
+screenBackground · F5F6FC
+#F3F6FB
+success / container
+#1E7B4A · #E4F3EA
+warning / container
+#8A5300 · #FFF2D9
+error / container
+#B3261E · #FCE9E7
+disabledContainer
+#E4E7EC
+onDisabled
+#5B6270 · 5.0:1 on disabled
+primaryPressed
+#1F55C4
+Type scale · Inter
+Display · 32/40 · 500
+Know your heart
+Headline · 24/32 · 500
+Create your account
+Title · 20/28 · 500
+Talk to a cardiologist
+Body large · 18/27 · 400
+Article body text. Used for reading-heavy screens.
+Body · 16/24 · 400
+Default body text, field values and descriptions.
+Label · 14/20 · 500
+Field labels, chips, badges, nav labels
+Helper · 14/20 · 400
+Helper and caption text. Never lighter than #444B59.
+All sizes in sp. Containers use wrap content / min height, never fixed height, so text reflows at 200% scale.
+Spacing, radius, touch
+8dp
+icon to label
+16dp
+within a group
+24dp
+screen margin, between groups
+32dp
+section break
+48dp
+min touch target
+12dp cards, inputs
+16dp buttons
+full · chips
+Accessibility rules applied on every screen
+Touch targets ≥ 48dp · primary buttons 56dp full width · one primary action per screen · status always paired with icon + text · disabled buttons keep 5:1 text and show a reason below · focus ring 2dp white + 2dp primary · TalkBack order follows visual top-to-bottom, left-to-right · ECG animation stops when Remove animations is on.
+Components
+BUTTONS
+Primary
+Primary · pressed / focused
+Primary · disabled
+info Hint always explains why
+Secondary
+Text button
+TEXT FIELD
+Email · default
+name@example.com
+Email · focused
+margaret
+Email · filled
+margaret.ellis@gmail.com
+Email · error
+margaret.ellis@gmail error
+error Add the ending, like .com
+Email · disabled
+margaret.ellis@gmail.com lock
+OTP INPUT · 6 × 60dp
+4
+8
+CHIPS · 40dp visual, 48dp target
+check Selected
+Unselected
+TOGGLE + CHECKBOX
+Personalised tips
+check
+Research sharing
+check I agree
+PROGRESS STEPPER
+check Name
+2 Age
+3 Sex
+4 Language
+INLINE ALERTS · icon + text
+info Info · neutral guidance
+check_circle Success · action worked
+schedule Warning · time or expiry
+error Error · what went wrong + fix
+SNACKBAR
+bookmark_added Saved to your list Undo
+TOP APP BAR · 64dp
+arrow_back_ios_new Reset password
+LIST CARD
+event_available
+Appointment reminders A day and an hour before chevron_right
+ARTICLE CARD
+article Article Salt and your heart 4 min read · AHA
+BOTTOM NAVIGATION · labels always visible · 80dp
+home Home
+monitor_heart Check
+local_library Learn
+person Account
+SPOT ILLUSTRATION SYSTEM · navy line + one red accent
+monitor_heart
+favorite
+One shape language for splash, welcome, tour, permissions and empty states: soft primaryContainer disc, outlined navy symbol, one red accent badge. Final art can replace the symbol with a flat line illustration in the same two colours.
+<section
+
+### Flow 01 – Entry
+style="padding:40px 80px;display:flex;flex-direction:column;gap:24px;width:max-content">
+FLOW 01 · S-01 → S-03
+Entry and value tour
+S-01 – Splash
+<div
+
+### S-01 Splash
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+ecg_heart
+KIRVANA
+Know your heart before it speaks.
+{{ ecg }}
+lock Private, secure, HIPAA compliant
+Shows max 1.5s while the session loads. ECG traces once per 2.6s; static when system animations are off. No dots, no tap targets.
+arrow_forward_ios
+S-02 – Welcome
+<div
+
+### S-02 Welcome
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+ecg_heart KIRVANA
+Know your heart with ease
+photo: smiling cardiologist
+ecg_heart
+Check your risk
+10 minutes
+stethoscope
+See a doctor
+By video
+Get started arrow_outward
+Have an account? Log in
+verified_user HIPAA compliant · Data encrypted
+Get started → value tour. Log in → S-05. Badge opens a short privacy sheet.
+Get started
+arrow_forward_ios
+S-03a – Tour – Understand your risk
+<div
+
+### S-03a Tour 1
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+1 of 3
+Skip
+monitor_heart
+favorite
+Understand your risk
+Answer simple questions about your health. In about 10 minutes, you'll see your heart risk explained in plain words.
+Next arrow_outward
+Progress shown as text ("1 of 3") and bars. Swipe or Next. Skip → S-04.
+arrow_forward_ios
+S-03b – Tour – Talk to a cardiologist
+<div
+
+### S-03b Tour 2
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new 2 of 3
+Skip
+stethoscope
+videocam
+Talk to a cardiologist
+Book a video visit with a board-certified heart doctor. Go over your results and ask questions from home.
+Next arrow_outward
+Back arrow appears from slide 2 for users who don't swipe.
+arrow_forward_ios
+S-03c – Tour – Build a daily heart habit
+<div
+
+### S-03c Tour 3
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new 3 of 3
+directions_walk
+event_repeat
+Build a daily heart habit
+Get one short tip each day, track your blood pressure and steps, and see your progress over time.
+Get started arrow_outward
+Skip removed on the last slide; Get started → S-04.
+<section
+
+### Flow 02 – Account
+style="padding:40px 80px;display:flex;flex-direction:column;gap:24px;width:max-content">
+FLOW 02 · S-04 → S-07
+Create account, log in, email and phone
+S-04 – Create account – Method
+<div
+
+### S-04 Create account
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Create your account
+Choose how you'd like to sign up. You can add another way later.
+Continue with Google
+Continue with Apple
+mail Continue with email
+smartphone Continue with phone
+By continuing, you agree to our Terms of Service and Privacy Policy . We never sell your health information.
+Already have an account? Log in
+Google/Apple follow brand button rules. Email → S-06, Phone → S-07. Terms at 14sp, links underlined.
+Log in
+arrow_forward_ios
+S-05 – Log in
+<div
+
+### S-05 Log in
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Welcome back
+Email
+margaret.ellis@gmail.com
+Password
+••••••••
+visibility
+Forgot password?
+Log in arrow_outward
+or log in with
+Google
+Apple
+smartphone Phone
+New to KIRVANA? Create account
+Same method set as S-04. "Forgot password?" sits directly under the field it relates to → S-09a.
+S-04 Email
+arrow_forward_ios
+S-06a – Email sign-up – Empty
+<div
+
+### S-06a Email empty
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Sign up with email
+Email
+name@example.com
+Password
+Create a password
+visibility
+Your password needs
+radio_button_unchecked At least 8 characters
+radio_button_unchecked One capital letter
+radio_button_unchecked One number
+radio_button_unchecked One symbol, like ! or #
+Create account
+info Enter your email and a password that meets all 4 needs.
+Disabled button stays legible (5:1) with a reason. Keyboard hidden in mocks for clarity.
+arrow_forward_ios
+S-06b – Email sign-up – Error
+<div
+
+### S-06b Email error
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Sign up with email
+Email
+margaret.ellis@gmail error
+error This email is missing its ending. Try margaret.ellis@gmail.com
+Password
+•••••••
+visibility
+Your password needs · 2 of 4 done
+radio_button_unchecked At least 8 characters
+check_circle One capital letter
+check_circle One number
+radio_button_unchecked One symbol, like ! or #
+Create account
+info Fix your email and finish the 2 password needs left.
+Email validated on blur, not per keystroke. Each rule ticks live; met rules switch to icon + green + bolder weight. TalkBack announces "One number, done".
+arrow_forward_ios
+S-06c – Email sign-up – Valid, password shown
+<div
+
+### S-06c Email valid
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Sign up with email
+Email
+margaret.ellis@gmail.com check_circle
+Password
+Sunrise#2026
+visibility_off
+All 4 needs met
+check_circle At least 8 characters
+check_circle One capital letter
+check_circle One number
+check_circle One symbol, like ! or #
+Create account arrow_outward
+Show/hide toggle reveals text; icon and TalkBack label flip. Create account → S-08f (email code).
+S-04 Phone
+arrow_forward_ios
+S-07a – Phone number – Filled
+<div
+
+### S-07a Phone
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+What's your phone number?
+Mobile number
+US +1 arrow_drop_down
+(555) 012-3456
+help
+Why we ask
+We'll text you a code to confirm it's you, and send visit reminders. We never share your number or use it for ads.
+Send code arrow_outward
+Number auto-formats as typed; numeric keypad. Country code is text, not a flag, so it reads clearly and to TalkBack.
+Tap US +1
+arrow_forward_ios
+S-07b – Phone number – Country picker
+<div
+
+### S-07b Country picker
+style="width:360px;height:800px;background:#5B6270;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+Choose your country
+close
+search Search country or code
+United States +1 check
+Puerto Rico +1
+Canada +1
+Mexico +52
+Philippines +63
+India +91
+United Kingdom +44
+Vietnam +84
+Modal bottom sheet, 56dp rows. US pinned first; selection shown by check + tint + weight. Send code → S-08a.
+<section
+
+### Flow 03 – Verify
+style="padding:40px 80px;display:flex;flex-direction:column;gap:24px;width:max-content">
+FLOW 03 · S-08 → S-09
+Code verification and password reset
+S-08a – OTP (SMS) – Default
+<div
+
+### S-08a OTP default
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Enter the 6-digit code
+We sent a text to (555) 012-3456 .
+Change number
+schedule Code expires in 9:58
+Didn't get it? Resend in 0:58
+Verify
+info Enter all 6 numbers to continue.
+Android SMS autofill (one-tap) supported. Resend unlocks after 60s; timer is live text, announced every 30s not every second.
+arrow_forward_ios
+S-08b – OTP (SMS) – Entering
+<div
+
+### S-08b OTP entering
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Enter the 6-digit code
+We sent a text to (555) 012-3456 .
+Change number
+4
+8
+2
+schedule Code expires in 9:41
+Didn't get it? Resend in 0:41
+Verify
+info 3 more numbers to go.
+Focus auto-advances; backspace moves back. Paste fills all 6. Implemented as one field visually split into 6 for TalkBack.
+Wrong code
+arrow_forward_ios
+S-08c – OTP (SMS) – Error
+<div
+
+### S-08c OTP error
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Enter the 6-digit code
+We sent a text to (555) 012-3456 .
+Change number
+4
+8
+2
+1
+9
+0
+error That code doesn't match. Check your texts and try again. You have 2 tries left.
+schedule Code expires in 8:12
+Didn't get it? Resend code
+Try again arrow_outward
+Error = red border + tinted fill + icon + message (not colour alone). Try again clears boxes and refocuses box 1.
+After 10 min
+arrow_forward_ios
+S-08d – OTP (SMS) – Expired
+<div
+
+### S-08d OTP expired
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Enter the 6-digit code
+We sent a text to (555) 012-3456 .
+Change number
+timer_off This code has expired. For your safety, codes only work for 10 minutes.
+Send a new code arrow_outward
+Boxes lock (dashed + grey) so users don't type into a dead code. Primary action swaps to resend.
+Correct code
+arrow_forward_ios
+S-08e – OTP (SMS) – Success
+<div
+
+### S-08e OTP success
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Enter the 6-digit code
+We sent a text to (555) 012-3456 .
+4
+8
+2
+7
+3
+5
+check_circle Phone number confirmed
+Continue arrow_outward
+No auto-redirect: users confirm with Continue → S-10a. Status announced via live region.
+From S-06c
+arrow_forward_ios
+S-08f – OTP (Email) – Entering
+<div
+
+### S-08f OTP email
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+Check your email for a code
+We sent a 6-digit code to margaret.ellis@gmail.com .
+Change email
+7
+schedule Code expires in 9:50
+Didn't get it? Resend in 0:50
+info Not in your inbox? Check your Spam or Promotions folder.
+Verify
+info Enter all 6 numbers to continue.
+Email variant shares states c–e. Adds a spam-folder hint since email delivery is slower.
+S-09a – Forgot password – Form
+<div
+
+### S-09a Forgot password
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Reset password
+Forgot your password?
+No problem. Enter the email you signed up with and we'll send you a link to make a new one.
+Email
+margaret.ellis@gmail.com
+Send reset link arrow_outward
+Back to log in
+Entered from S-05. Email pre-filled if typed on log in.
+arrow_forward_ios
+S-09b – Forgot password – Check your email
+<div
+
+### S-09b Check email
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+close
+mark_email_unread
+key
+Check your email
+We sent a reset link to margaret.ellis@gmail.com . The link works for 30 minutes.
+Didn't get it? Resend email
+Open email app arrow_outward
+Back to log in
+Separate screen, not a toast. Same message shown whether or not the email exists (security). Resend shows a snackbar "Email sent again".
+<section
+
+### Flow 04 – Profile
+style="padding:40px 80px;display:flex;flex-direction:column;gap:24px;width:max-content">
+FLOW 04 · S-10
+Profile setup · 4 steps
+S-10a – Profile – Step 1 Name
+<div
+
+### S-10a Profile name
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Your profile
+1 Name
+2 Age
+3 Sex
+4 Language
+What should we call you?
+Your doctor sees your full name. We use your nickname in the app.
+First name
+Margaret
+Last name
+Ellis
+Nickname (optional)
+Maggie
+Continue arrow_outward
+Stepper shows number + label + state; current step bold. Optional fields say "(optional)"; required is the default.
+arrow_forward_ios
+S-10b – Profile – Step 2 Age range
+<div
+
+### S-10b Profile age
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Your profile
+check Name
+2 Age
+3 Sex
+4 Language
+What's your age range?
+Age is one of the biggest factors in heart health.
+Under 40
+40–49
+50–59
+check_circle 60–69
+70–79
+80 or older
+Continue arrow_outward
+Tiles are a radio group, 72dp tall. At 200% text the grid falls back to 1 column.
+arrow_forward_ios
+S-10c – Profile – Step 3 Biological sex
+<div
+
+### S-10c Profile sex
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Your profile
+check Name
+check Age
+3 Sex
+4 Language
+What sex were you assigned at birth?
+info Heart disease can show different signs in men and women. This helps us use the right medical guidelines.
+radio_button_checked Female
+radio_button_unchecked Male
+radio_button_unchecked Intersex
+radio_button_unchecked I'd rather not say
+You can add your gender identity later in Account.
+Continue arrow_outward
+Reason is shown before the choice, not hidden behind a link.
+arrow_forward_ios
+S-10d – Profile – Step 4 Language
+<div
+
+### S-10d Profile language
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Your profile
+check Name
+check Age
+check Sex
+4 Language
+Which language do you prefer?
+We'll use it in the app and offer interpreters for doctor visits.
+radio_button_checked English
+radio_button_unchecked Español · Spanish
+radio_button_unchecked 中文 · Chinese
+radio_button_unchecked Tiếng Việt · Vietnamese
+radio_button_unchecked Tagalog
+radio_button_unchecked 한국어 · Korean
+Finish profile arrow_outward
+Each language named in itself plus English. Pre-selected from device locale.
+<section
+
+### Flow 05 – Permissions
+style="padding:40px 80px;display:flex;flex-direction:column;gap:24px;width:max-content">
+FLOW 05 · S-11 → S-14
+Location, consent, notifications, all set
+S-11 – Location permission
+<div
+
+### S-11 Location
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+location_on
+local_hospital
+Find heart care near you
+Your location helps us show cardiologists licensed in your state and labs close to home.
+lock We only check your location while you use the app. We never share it.
+Allow location arrow_outward
+Enter ZIP code instead
+Not now
+Pre-permission screen; system dialog only after Allow. Requests "while using" coarse location.
+arrow_forward_ios
+S-12a – Privacy and consent – Required not given
+<div
+
+### S-12a Consent default
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Your privacy
+You decide how your data is used. Change this anytime.
+HIPAA Authorization emergency Required
+Lets KIRVANA and your doctors use your health information to check your heart risk and care for you.
+I agree Learn more chevron_right
+Personalised tips Optional
+Use your answers to suggest tips and articles that fit you.
+Learn more chevron_right
+Anonymised research Optional
+Share data with your name removed to help heart research.
+Learn more chevron_right
+Continue
+info Agree to the HIPAA Authorization to continue.
+Required = checkbox + "Required" badge with icon. Optional = toggles, default off. Content scrolls above a pinned action bar.
+Tick I agree
+arrow_forward_ios
+S-12b – Privacy and consent – Ready
+<div
+
+### S-12b Consent given
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Your privacy
+You decide how your data is used. Change this anytime.
+HIPAA Authorization check Agreed
+Lets KIRVANA and your doctors use your health information to check your heart risk and care for you.
+check I agree Learn more chevron_right
+Personalised tips Optional · On
+check
+Use your answers to suggest tips and articles that fit you.
+Learn more chevron_right
+Anonymised research Optional · Off
+Share data with your name removed to help heart research.
+Learn more chevron_right
+Continue arrow_outward
+Toggle state also written as text ("On"/"Off"). Learn more opens a full-screen plain-language summary with the legal text below it.
+arrow_forward_ios
+S-13 – Notification permission
+<div
+
+### S-13 Notifications
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+ecg_heart KIRVANA · now
+Your video visit starts in 1 hour
+Dr. Priya Raman, Cardiology · 3:00 PM. Tap to check your camera.
+Never miss what matters
+Turn on notifications for gentle, useful reminders. No ads.
+event_available
+Visit reminders A day before and an hour before
+lab_research
+Results ready Know when your risk report is in
+lightbulb
+One daily heart tip At a time you choose
+Allow notifications arrow_outward
+Maybe later
+Android 13+ POST_NOTIFICATIONS asked after Allow. Icons on a fixed 40dp column so text aligns.
+arrow_forward_ios
+S-14 – All set
+<div
+
+### S-14 All set
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+task_alt
+favorite
+You're all set, Maggie
+Next, take your heart risk check. It's the first step to knowing your heart.
+timer Takes about 10 minutes
+pause_circle Pause and finish later
+verified Reviewed by cardiologists
+Start heart risk check arrow_outward
+Go to Home
+End of onboarding. Bottom navigation starts after this screen.
+<section
+
+### Flow 06 – Learn
+style="padding:40px 80px 120px;display:flex;flex-direction:column;gap:24px;width:max-content">
+FLOW 06 · S-15 → S-18
+Learn · health content
+S-15a – Learn – List
+<div
+
+### S-15a Learn list
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+Learn
+search Search articles and videos
+check All
+Heart Health
+Nutrition
+Exercise
+Lifestyle
+Mental Wellbeing
+photo: nurse checking blood pressure Featured
+article Article · Heart Health
+Your blood pressure numbers, explained
+6 min read · American Heart Association
+play_circle
+smart_display Video
+5 gentle exercises for a stronger heart
+4 min watch · KIRVANA Care Team
+home Home
+monitor_heart Check
+local_library Learn
+person Account
+Chips scroll sideways; the cut-off chip signals more. Type badge = icon + word. List continues below the fold.
+States
+arrow_forward_ios
+S-15b – Learn – Loading
+<div
+
+### S-15b Learn loading
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+Learn
+search Search articles and videos
+home Home
+monitor_heart Check
+local_library Learn
+person Account
+Skeleton mirrors final layout. Slow pulse (no shimmer sweep); TalkBack says "Loading articles".
+arrow_forward_ios
+S-15c – Learn – Empty search
+<div
+
+### S-15c Learn empty
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+Learn
+search potassium smoothie
+close
+search_off
+favorite
+No results for "potassium smoothie"
+Try one word, like "potassium", or check the spelling.
+Clear search
+home Home
+monitor_heart Check
+local_library Learn
+person Account
+Same pattern for an empty category (copy: "No videos here yet").
+Tap article
+arrow_forward_ios
+S-16a – Article – Top
+<div
+
+### S-16a Article top
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+text_increase
+bookmark
+share
+hero photo: home blood pressure cuff
+article Article · Heart Health
+Your blood pressure numbers, explained
+What the top and bottom numbers mean, and when a reading is worth calling your doctor about.
+verified Medically reviewed
+Dr. Priya Raman, MD, FACC
+American Heart Association · Sep 2026 · 6 min
+A blood pressure reading has two numbers, like 128 over 82. Both tell your doctor how hard your heart is working.
+Bottom nav hides on detail screens for reading space. Credibility badge = icon + "Medically reviewed" + named reviewer.
+Scroll
+arrow_forward_ios
+S-16b – Article – Body and related
+<div
+
+### S-16b Article body
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Blood pressure, explained
+text_increase
+bookmark_added
+share
+What do the two numbers mean?
+The top number is the pressure when your heart beats. The bottom number is the pressure when your heart rests between beats.
+format_quote
+"One high reading isn't a diagnosis. What matters is the pattern over a few weeks."
+Dr. Priya Raman, cardiologist
+Related
+article Article
+How to take your blood pressure at home
+5 min read
+Body 18/27, line length ≈ 38 characters. Saved state: filled-style bookmark + snackbar "Saved to your list".
+Text size
+arrow_forward_ios
+S-16c – Article – Text size control
+<div
+
+### S-16c Text size
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column;position:relative">
+9:41
+signal_cellular_alt wifi battery_full
+What do the two numbers mean?
+The top number is the pressure when your heart beats. The bottom number is the pressure when your heart rests between beats.
+Text size
+close
+Aa Default
+check Aa Large
+Aa Extra large
+Applies to all articles. Adds to your phone's own text size setting.
+Done arrow_outward
+Body steps 18 → 22 → 26sp; preview behind the sheet updates live.
+S-17 – Video detail
+<div
+
+### S-17 Video
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new
+bookmark
+share
+video: seated arm raises
+play_arrow
+Sit tall and raise both arms slowly.
+play_arrow 1:12 / 4:30
+closed_caption CC on
+fullscreen
+smart_display Video · Exercise
+5 gentle exercises for a stronger heart
+4 min 30 s · KIRVANA Care Team · Reviewed by Dr. Priya Raman
+Easy moves you can do from a chair. Stop if you feel chest pain, dizziness or shortness of breath.
+subject Transcript expand_less
+0:58 Breathe in through your nose.
+1:12 Sit tall and raise both arms slowly.
+Captions on by default; toggle shows state in words. Current transcript line highlighted (weight + colour); tap a time to jump.
+S-18 – Image gallery detail
+<div
+
+### S-18 Gallery
+style="width:360px;height:800px;background:#F5F6FC;border-radius:40px;overflow:hidden;border:8px solid #16181D;box-sizing:content-box;box-shadow:0 24px 48px rgba(30,60,140,.18);display:flex;flex-direction:column">
+9:41
+signal_cellular_alt wifi battery_full
+arrow_back_ios_new Image 3 of 8
+bookmark
+share
+photo: oatmeal, berries, walnuts
+chevron_left
+chevron_right
+check
+photo_library Gallery · A week of heart-healthy meals
+Breakfast: oats with berries
+Oats have fibre that helps lower cholesterol. Add berries for sweetness instead of sugar, and a few walnuts for healthy fats.
+KIRVANA Nutrition Team · Reviewed by a registered dietitian
+Swipe or use the 48dp arrows (no swipe-only gestures). Position in words in the app bar. Caption under every image, read after the image by TalkBack.
+class Component extends DCLogic {
+renderVals() {
+const e = React.createElement;
+const ecg = e('svg', { width: 240, height: 56, viewBox: '0 0 240 56', 'aria-hidden': true },
+e('path', { d: 'M2 28 H84 L92 28 L100 14 L110 44 L120 6 L130 50 L138 28 H238', fill: 'none', stroke: '#2D6BEA', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round', style: { strokeDasharray: '340 340', animation: 'kv-ecg 2.6s ease-in-out infinite' } }));
+return { ecg, showConnectors: this.props.showConnectors ?? true, showNotes: this.props.showNotes ?? true };
+}
+}
