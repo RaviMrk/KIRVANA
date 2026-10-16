@@ -6,7 +6,6 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.kirvana.navigation.Routes
-import com.example.kirvana.navigation.StubScreen
 
 private val idArgument = listOf(navArgument("id") { type = NavType.StringType })
 
@@ -25,8 +24,7 @@ fun NavGraphBuilder.learnGraph(nav: NavHostController) {
         VideoRoute(onBack = back)
     }
 
-    // GALLERY: replaced in Task 22
-    composable(Routes.GALLERY, arguments = idArgument) { entry ->
-        StubScreen("Gallery ${entry.arguments?.getString("id")}", "Back" to back)
+    composable(Routes.GALLERY, arguments = idArgument) {
+        GalleryRoute(onBack = back)
     }
 }
