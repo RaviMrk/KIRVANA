@@ -8,40 +8,27 @@ import androidx.navigation.navArgument
 import com.example.kirvana.navigation.Routes
 import com.example.kirvana.navigation.StubScreen
 
+private val idArgument = listOf(navArgument("id") { type = NavType.StringType })
+
 fun NavGraphBuilder.learnGraph(nav: NavHostController) {
+    val back: () -> Unit = { nav.popBackStack() }
+
     composable(Routes.LEARN) {
-        StubScreen(
-            "S-15 Learn",
-            "Open article" to { nav.navigate(Routes.article("bp-explained")) },
-            "Open video" to { nav.navigate(Routes.video("gentle-exercises")) },
-            "Open gallery" to { nav.navigate(Routes.gallery("heart-meals")) },
-        )
+        LearnRoute(onOpen = { item -> nav.navigate(routeFor(item)) })
     }
-    composable(Routes.ARTICLE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-        StubScreen(
-            "S-16 Article · ${entry.arguments?.getString("id").orEmpty()}",
-            "Back" to {
-                nav.popBackStack()
-                Unit
-            },
-        )
+
+    // ARTICLE: replaced in Task 20
+    composable(Routes.ARTICLE, arguments = idArgument) { entry ->
+        StubScreen("Article ${entry.arguments?.getString("id")}", "Back" to back)
     }
-    composable(Routes.VIDEO, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-        StubScreen(
-            "S-17 Video · ${entry.arguments?.getString("id").orEmpty()}",
-            "Back" to {
-                nav.popBackStack()
-                Unit
-            },
-        )
+
+    // VIDEO: replaced in Task 21
+    composable(Routes.VIDEO, arguments = idArgument) { entry ->
+        StubScreen("Video ${entry.arguments?.getString("id")}", "Back" to back)
     }
-    composable(Routes.GALLERY, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-        StubScreen(
-            "S-18 Gallery · ${entry.arguments?.getString("id").orEmpty()}",
-            "Back" to {
-                nav.popBackStack()
-                Unit
-            },
-        )
+
+    // GALLERY: replaced in Task 22
+    composable(Routes.GALLERY, arguments = idArgument) { entry ->
+        StubScreen("Gallery ${entry.arguments?.getString("id")}", "Back" to back)
     }
 }
