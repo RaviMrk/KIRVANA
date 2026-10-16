@@ -74,22 +74,24 @@ fun ProfileStepper(currentStep: Int, modifier: Modifier = Modifier) {
                         )
                     }
                 }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = when {
-                            current -> FontWeight.Bold
-                            done -> FontWeight.Medium
-                            else -> FontWeight.Normal
+                CappedFontScale {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = when {
+                                current -> FontWeight.Bold
+                                done -> FontWeight.Medium
+                                else -> FontWeight.Normal
+                            },
+                        ),
+                        color = when {
+                            current -> KColors.Primary
+                            done -> KColors.Ink
+                            else -> KColors.OnSurfaceVariant
                         },
-                    ),
-                    color = when {
-                        current -> KColors.Primary
-                        done -> KColors.Ink
-                        else -> KColors.OnSurfaceVariant
-                    },
-                    textAlign = TextAlign.Center,
-                )
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

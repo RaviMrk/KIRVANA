@@ -82,14 +82,16 @@ fun KBottomNav(current: MainTab, onSelect: (MainTab) -> Unit, modifier: Modifier
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Text(
-                    text = tab.label,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    ),
-                    color = if (selected) KColors.Primary else KColors.OnSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                CappedFontScale {
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        ),
+                        color = if (selected) KColors.Primary else KColors.OnSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

@@ -89,6 +89,7 @@ fun PhoneScreen(
                     text = "Mobile number",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (focused) KColors.Primary else KColors.Ink,
+                    modifier = Modifier.clearAndSetSemantics { },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CountrySelector(country = state.country, onClick = onOpenCountryPicker)

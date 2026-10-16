@@ -5,11 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -81,7 +84,8 @@ fun ConsentScreen(
     Column(
         modifier
             .fillMaxSize()
-            .background(KColors.ScreenBackground),
+            .background(KColors.ScreenBackground)
+            .statusBarsPadding(),
     ) {
         KTopBar(onBack = onBack, title = "Your privacy")
         Column(
@@ -133,6 +137,7 @@ fun ConsentScreen(
 
 private val CardTitleStyle @Composable get() = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HipaaCard(agreed: Boolean, onAgreedChange: (Boolean) -> Unit, onLearnMore: () -> Unit) {
     val shape = if (agreed) KShapes.Card else KShapes.Input
@@ -149,18 +154,18 @@ private fun HipaaCard(agreed: Boolean, onAgreedChange: (Boolean) -> Unit, onLear
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(
+        // FlowRow: at large font scales the badge wraps below the title instead of breaking it mid-word.
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = ConsentItem.HIPAA.title,
                 style = CardTitleStyle,
                 color = KColors.Ink,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { heading() },
+                modifier = Modifier.semantics { heading() },
             )
             if (agreed) {
                 StatusBadge(Icons.Rounded.Check, "Agreed", KColors.SuccessContainer, KColors.Success)
@@ -228,7 +233,12 @@ private fun OptionalConsentCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(text = item.title, style = CardTitleStyle, color = KColors.Ink)
+                Text(
+                    text = item.title,
+                    style = CardTitleStyle,
+                    color = KColors.Ink,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Text(
                     text = if (checked) "Optional · On" else "Optional · Off",
                     style = MaterialTheme.typography.bodySmall,
