@@ -67,8 +67,18 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
             )
         }
 
-        composable(Routes.EMAIL_SIGNUP) {
-            StubScreen("S-06 Email sign-up", "Create account" to { nav.navigate(Routes.otp(OtpChannel.EMAIL)) })
+        composable(Routes.EMAIL_SIGNUP) { entry ->
+            val vm = authViewModel(nav, entry)
+            val state by vm.state.collectAsStateWithLifecycle()
+            AuthEventsEffect(vm, nav)          // EmailCodeSent → otp(EMAIL)
+            EmailSignUpScreen(
+                state = state,
+                onBack = { nav.popBackStack() },
+                onEmailChange = vm::onEmailChange,
+                onEmailBlur = vm::onEmailBlur,
+                onPasswordChange = vm::onPasswordChange,
+                onCreateAccount = vm::createAccount,
+            )
         }
         composable(Routes.PHONE) {
             StubScreen("S-07 Phone", "Send code" to { nav.navigate(Routes.otp(OtpChannel.SMS)) })

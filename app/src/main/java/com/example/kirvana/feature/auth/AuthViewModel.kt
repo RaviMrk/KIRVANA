@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.kirvana.data.auth.AuthRepository
+import com.example.kirvana.data.auth.OtpChannel
 import com.example.kirvana.data.auth.SocialProvider
 import com.example.kirvana.data.model.Countries
 import com.example.kirvana.data.model.Country
@@ -123,6 +124,18 @@ class AuthViewModel(
     fun onCountrySelected(country: Country) {
         session.country = country
         _state.update { it.copy(country = country) }
+    }
+
+    fun createAccount() {
+        val s = _state.value
+        if (!s.canCreateAccount || s.signUpLoading) return
+        _state.update { it.copy(signUpLoading = true) }
+        viewModelScope.launch {
+            val result = auth.startEmailSignUp(s.email, s.password)
+                .mapCatching { auth.sendCode(OtpChannel.EMAIL, s.email).getOrThrow() }
+            _state.update { it.copy(signUpLoading = false) }
+            if (result.isSuccess) _events.send(AuthEvent.EmailCodeSent)
+        }
     }
 
     fun logIn() {
