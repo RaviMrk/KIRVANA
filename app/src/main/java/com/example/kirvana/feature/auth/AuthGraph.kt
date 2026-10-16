@@ -3,6 +3,9 @@ package com.example.kirvana.feature.auth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,8 +83,24 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
                 onCreateAccount = vm::createAccount,
             )
         }
-        composable(Routes.PHONE) {
-            StubScreen("S-07 Phone", "Send code" to { nav.navigate(Routes.otp(OtpChannel.SMS)) })
+        composable(Routes.PHONE) { entry ->
+            val vm = authViewModel(nav, entry)
+            val state by vm.state.collectAsStateWithLifecycle()
+            AuthEventsEffect(vm, nav)          // SmsCodeSent → otp(SMS)
+            var pickerOpen by rememberSaveable { mutableStateOf(false) }
+            var query by rememberSaveable { mutableStateOf("") }
+            PhoneScreen(
+                state = state,
+                pickerOpen = pickerOpen,
+                countryQuery = query,
+                onBack = { nav.popBackStack() },
+                onPhoneChange = vm::onPhoneChange,
+                onOpenCountryPicker = { pickerOpen = true },
+                onCountryQueryChange = { query = it },
+                onCountrySelected = vm::onCountrySelected,
+                onDismissCountryPicker = { pickerOpen = false; query = "" },
+                onSendCode = vm::sendSmsCode,
+            )
         }
         composable(Routes.OTP, arguments = listOf(navArgument("channel") { type = NavType.StringType })) {
             StubScreen("S-08 OTP", "Continue" to { nav.finishAuth() })

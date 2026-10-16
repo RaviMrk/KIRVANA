@@ -116,6 +116,11 @@ class AuthViewModel(
     }
 
     fun onPhoneChange(raw: String) {
+        val current = _state.value.phoneDigits
+        // A field that already holds 10 digits ignores an 11th keystroke. Without this, a leading "1"
+        // would be read as a country code and shift every digit. Pasted text ("+1 (555) ...") contains
+        // non-digits, so it still goes through normalisation.
+        if (current.length >= 10 && raw.length == current.length + 1 && raw.all { it in '0'..'9' }) return
         val digits = normalizePhoneDigits(raw)
         session.phoneDigits = digits
         _state.update { it.copy(phoneDigits = digits) }
@@ -135,6 +140,17 @@ class AuthViewModel(
                 .mapCatching { auth.sendCode(OtpChannel.EMAIL, s.email).getOrThrow() }
             _state.update { it.copy(signUpLoading = false) }
             if (result.isSuccess) _events.send(AuthEvent.EmailCodeSent)
+        }
+    }
+
+    fun sendSmsCode() {
+        val s = _state.value
+        if (!s.canSendCode || s.smsLoading) return
+        _state.update { it.copy(smsLoading = true) }
+        viewModelScope.launch {
+            val result = auth.sendCode(OtpChannel.SMS, smsDestination(s.country, s.phoneDigits))
+            _state.update { it.copy(smsLoading = false) }
+            if (result.isSuccess) _events.send(AuthEvent.SmsCodeSent)
         }
     }
 
