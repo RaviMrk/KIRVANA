@@ -44,10 +44,20 @@ class LearnViewModel(private val content: ContentRepository) : ViewModel() {
         .map { it.trim() }
         .distinctUntilChanged()
 
+    /**
+     * Last settled result and the (query, category) it belongs to. When the upstream restarts after the screen
+     * was away (WhileSubscribed timeout), unchanged inputs replay this instead of flashing Loading and reloading.
+     */
+    private var cached: Pair<Pair<String, Category>, LearnUiState>? = null
+
     val uiState: StateFlow<LearnUiState> = combine(settledQuery, _category) { q, c -> q to c }
-        .transformLatest { (q, c) ->
+        .transformLatest { key ->
+            val (q, c) = key
+            cached?.takeIf { it.first == key }?.let { emit(it.second); return@transformLatest }
             emit(LearnUiState.Loading)
-            emit(toLearnUiState(q, c, content.list(q, c)))
+            val result = toLearnUiState(q, c, content.list(q, c))
+            cached = key to result
+            emit(result)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LearnUiState.Loading)
 

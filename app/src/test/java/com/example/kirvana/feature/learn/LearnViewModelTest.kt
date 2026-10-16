@@ -124,4 +124,25 @@ class LearnViewModelTest {
         advance(800)
         assertTrue(vm.uiState.value is LearnUiState.Content)
     }
+
+    @Test
+    fun resubscribingAfterTimeoutWithUnchangedInputs_doesNotReloadOrShowLoading() = runTest {
+        val repo = CountingRepo()
+        val vm = LearnViewModel(repo)
+        val seen = mutableListOf<LearnUiState>()
+        val first = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        advance(800)
+        assertTrue(vm.uiState.value is LearnUiState.Content)
+        assertEquals(1, repo.queries.size)
+
+        first.cancel() // e.g. user opened an article
+        advance(6_000) // beyond WhileSubscribed(5_000): upstream is torn down
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect { seen += it } }
+        advance(2_000)
+
+        assertTrue("no Loading on return, saw $seen", seen.none { it == LearnUiState.Loading })
+        assertTrue(vm.uiState.value is LearnUiState.Content)
+        assertEquals("no second repository call", 1, repo.queries.size)
+    }
 }

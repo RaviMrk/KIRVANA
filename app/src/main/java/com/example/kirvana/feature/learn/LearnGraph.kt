@@ -13,11 +13,11 @@ fun NavGraphBuilder.learnGraph(nav: NavHostController) {
     val back: () -> Unit = { nav.popBackStack() }
 
     composable(Routes.LEARN) {
-        LearnRoute(onOpen = { item -> nav.navigate(routeFor(item)) })
+        LearnRoute(onOpen = { item -> nav.navigate(routeFor(item)) { launchSingleTop = true } })
     }
 
     composable(Routes.ARTICLE, arguments = idArgument) {
-        ArticleRoute(onBack = back, onOpen = { item -> nav.navigate(routeFor(item)) })
+        ArticleRoute(onBack = back, onOpen = { item -> nav.navigate(routeFor(item)) { launchSingleTop = true } })
     }
 
     composable(Routes.VIDEO, arguments = idArgument) {

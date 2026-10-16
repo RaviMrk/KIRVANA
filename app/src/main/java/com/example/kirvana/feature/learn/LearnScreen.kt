@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -39,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -71,6 +74,7 @@ import com.example.kirvana.ui.theme.KColors
 import com.example.kirvana.ui.theme.KShapes
 import com.example.kirvana.ui.theme.KirvanaTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 private const val SEARCH_PLACEHOLDER = "Search articles and videos"
 private val CategoryLabels = Category.entries.map { it.label }
@@ -108,6 +112,10 @@ fun LearnScreen(
 ) {
     // KirvanaRoot already pads the NavHost by the bottom-bar height on tab routes.
     val bottomClearance = Dimens.ScreenMargin
+    // Hoisted above the Loading/Content switch so the list's scroll position outlives a skeleton pass.
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    fun toTop() { scope.launch { listState.scrollToItem(0) } }
 
     Column(
         modifier = modifier
@@ -120,19 +128,19 @@ fun LearnScreen(
         ScreenTitle("Learn", Modifier.padding(horizontal = Dimens.ScreenMargin))
         LearnSearchField(
             value = query,
-            onValueChange = onQueryChange,
-            onClear = onClearSearch,
+            onValueChange = { onQueryChange(it); toTop() },
+            onClear = { onClearSearch(); toTop() },
             modifier = Modifier.padding(horizontal = Dimens.ScreenMargin),
         )
         ChipRow(
             labels = CategoryLabels,
             selected = category.label,
-            onSelect = { label -> onCategorySelect(Category.entries.first { it.label == label }) },
+            onSelect = { label -> onCategorySelect(Category.entries.first { it.label == label }); toTop() },
         )
         val body = Modifier.weight(1f).fillMaxWidth()
         when (uiState) {
             LearnUiState.Loading -> LearnLoading(body)
-            is LearnUiState.Content -> LearnList(uiState, onOpen, bottomClearance, body)
+            is LearnUiState.Content -> LearnList(uiState, onOpen, bottomClearance, listState, body)
             is LearnUiState.Empty -> LearnEmpty(
                 state = uiState,
                 onClearSearch = onClearSearch,
@@ -207,9 +215,11 @@ private fun LearnList(
     content: LearnUiState.Content,
     onOpen: (ContentItem) -> Unit,
     bottomClearance: Dp,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
+        state = listState,
         modifier = modifier,
         contentPadding = PaddingValues(bottom = bottomClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),
