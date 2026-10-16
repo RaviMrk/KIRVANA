@@ -1,10 +1,6 @@
 package com.example.kirvana.ui.components
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -57,14 +53,4 @@ internal fun Modifier.dashedBorder(
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash.toPx(), gap.toPx()), 0f),
         ),
     )
-}
-
-/**
- * Caps the font scale for chrome labels that live in fixed-width slots (stepper, bottom nav) so a
- * short word never breaks mid-word at 200%. Body content keeps the full user scale.
- */
-@Composable
-internal fun CappedFontScale(max: Float = 1.3f, content: @Composable () -> Unit) {
-    val d = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(max)), content = content)
 }

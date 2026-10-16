@@ -8,6 +8,9 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -17,6 +20,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.example.kirvana.feature.profile.ProfileUiState
+import com.example.kirvana.ui.components.ProfileStepper
+import org.junit.Assert.assertEquals
 import com.example.kirvana.data.model.AppLanguage
 import com.example.kirvana.data.model.Category
 import com.example.kirvana.data.session.SessionStore
@@ -144,5 +151,40 @@ class FontScaleTest {
         }
         rule.onNodeWithContentDescription("Loading articles").assertIsDisplayed()
         assertEveryClickableIsLabelled()
+    }
+
+    @Test fun stepper_at200percent_showsCompactLineNotColumnLabels() {
+        setScaled(2f) { ProfileStepper(currentStep = 2) }
+        rule.onNodeWithText("Step 2 of 4 \u00B7 Age", useUnmergedTree = true).assertIsDisplayed()
+        listOf("Name", "Age", "Sex", "Language").forEach {
+            rule.onAllNodesWithText(it, useUnmergedTree = true).assertCountEquals(0)
+        }
+        // TalkBack still hears one node.
+        rule.onNodeWithContentDescription("Step 2 of 4: Age").assertIsDisplayed()
+    }
+
+    @Test fun stepper_at100percent_showsColumnLabels() {
+        setScaled(1f) { ProfileStepper(currentStep = 2) }
+        listOf("Name", "Age", "Sex", "Language").forEach {
+            rule.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed()
+        }
+        rule.onAllNodesWithText("Step 2 of 4 \u00B7 Age", useUnmergedTree = true).assertCountEquals(0)
+        rule.onNodeWithContentDescription("Step 2 of 4: Age").assertIsDisplayed()
+    }
+
+    @Test fun ageTiles_at200percent_areOneColumn() {
+        setScaled(2f) {
+            ProfileScreen(
+                state = ProfileUiState(step = 2),
+                onBack = {}, onFirstNameChange = {}, onLastNameChange = {}, onNicknameChange = {},
+                onAgeSelect = {}, onSexSelect = {}, onLanguageSelect = {}, onContinue = {},
+            )
+        }
+        val a = rule.onNodeWithText("Under 40").getUnclippedBoundsInRoot()
+        val b = rule.onNodeWithText("40\u201349").getUnclippedBoundsInRoot()
+        val width = b.right - b.left
+        assertEquals("tiles share a left edge", a.left, b.left)
+        assertTrue("tile spans most of the screen width (was $width)", width > 200.dp)
+        assertTrue("second tile sits below the first", b.top >= a.bottom)
     }
 }

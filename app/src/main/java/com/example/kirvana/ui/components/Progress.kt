@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -29,70 +30,92 @@ import com.example.kirvana.ui.theme.KColors
 
 private val ProfileStepLabels = listOf("Name", "Age", "Sex", "Language")
 
-/** 4-step profile stepper. [currentStep] is 1..4. Read by TalkBack as "Step 2 of 4: Age". */
+/** Font scale at which the stepper drops its per-step labels for a single full-width text line. */
+private const val STEPPER_COMPACT_FONT_SCALE = 1.5f
+
+/**
+ * 4-step profile stepper. [currentStep] is 1..4. Read by TalkBack as "Step 2 of 4: Age".
+ * At large font scales the four labels no longer fit their columns, so only the circles stay in a
+ * row and one wrapping line ("Step 2 of 4 · Age") carries the label at the full user font scale.
+ */
 @Composable
 fun ProfileStepper(currentStep: Int, modifier: Modifier = Modifier) {
     val step = currentStep.coerceIn(1, ProfileStepLabels.size)
-    Row(
+    val compact = LocalDensity.current.fontScale >= STEPPER_COMPACT_FONT_SCALE
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .clearAndSetSemantics {
                 contentDescription = "Step $step of ${ProfileStepLabels.size}: ${ProfileStepLabels[step - 1]}"
             },
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ProfileStepLabels.forEachIndexed { index, label ->
-            val number = index + 1
-            val done = number < step
-            val current = number == step
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(
-                            when {
-                                done -> KColors.Success
-                                current -> KColors.Primary
-                                else -> Color.Transparent
-                            },
-                        )
-                        .then(if (!done && !current) Modifier.border(1.5.dp, KColors.Outline, CircleShape) else Modifier),
-                    contentAlignment = Alignment.Center,
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+            ProfileStepLabels.forEachIndexed { index, label ->
+                val number = index + 1
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    if (done) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-                    } else {
+                    StepCircle(number = number, done = number < step, current = number == step)
+                    if (!compact) {
                         Text(
-                            text = number.toString(),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (current) Color.White else KColors.OnSurfaceVariant,
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = when {
+                                    number == step -> FontWeight.Bold
+                                    number < step -> FontWeight.Medium
+                                    else -> FontWeight.Normal
+                                },
+                            ),
+                            color = when {
+                                number == step -> KColors.Primary
+                                number < step -> KColors.Ink
+                                else -> KColors.OnSurfaceVariant
+                            },
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
-                CappedFontScale {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = when {
-                                current -> FontWeight.Bold
-                                done -> FontWeight.Medium
-                                else -> FontWeight.Normal
-                            },
-                        ),
-                        color = when {
-                            current -> KColors.Primary
-                            done -> KColors.Ink
-                            else -> KColors.OnSurfaceVariant
-                        },
-                        textAlign = TextAlign.Center,
-                    )
-                }
             }
+        }
+        if (compact) {
+            Text(
+                text = "Step $step of ${ProfileStepLabels.size} \u00B7 ${ProfileStepLabels[step - 1]}",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = KColors.Primary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepCircle(number: Int, done: Boolean, current: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(
+                when {
+                    done -> KColors.Success
+                    current -> KColors.Primary
+                    else -> Color.Transparent
+                },
+            )
+            .then(if (!done && !current) Modifier.border(1.5.dp, KColors.Outline, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (done) {
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+        } else {
+            Text(
+                text = number.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (current) Color.White else KColors.OnSurfaceVariant,
+            )
         }
     }
 }
