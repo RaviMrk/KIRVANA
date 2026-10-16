@@ -12,7 +12,7 @@ fun NavGraphBuilder.profileGraph(nav: NavHostController) {
         ProfileRoute(
             vm = vm,
             onExit = { nav.popBackStack() },
-            onFinished = { nav.navigate(Routes.LOCATION) },
+            onFinished = { nav.navigate(Routes.LOCATION) { launchSingleTop = true } },
         )
     }
 }

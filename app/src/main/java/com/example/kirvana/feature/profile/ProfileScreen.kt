@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -100,6 +101,7 @@ fun ProfileScreen(
         modifier
             .fillMaxSize()
             .background(KColors.ScreenBackground)
+            .statusBarsPadding()
             .imePadding(),
     ) {
         KTopBar(onBack = onBack, title = "Your profile")

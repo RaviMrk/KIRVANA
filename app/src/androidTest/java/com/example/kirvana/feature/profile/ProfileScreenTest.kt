@@ -1,6 +1,7 @@
 package com.example.kirvana.feature.profile
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.test.espresso.Espresso
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -83,5 +84,30 @@ class ProfileScreenTest {
         rule.setContent { KirvanaTheme { ProfileRoute(vm = vm, onExit = { exited = true }, onFinished = {}) } }
         rule.onNodeWithContentDescription("Back").performClick()
         assertTrue(exited)
+    }
+
+    @Test
+    fun systemBack_stepsBackKeepingAnswers_thenStopsAtFirstStep() {
+        val vm = vmOnAgeStep().apply {
+            onAgeSelect(AgeRange.AGE_60_69)
+            check(next())
+            onSexSelect(com.example.kirvana.data.model.Sex.FEMALE)
+            check(next())
+        }
+        vm.back() // land on step 3 (sex) with valid answers
+        assertEquals(3, vm.state.value.step)
+        rule.setContent { KirvanaTheme { ProfileRoute(vm = vm, onExit = {}, onFinished = {}) } }
+        rule.onNodeWithText("What sex were you assigned at birth?").assertIsDisplayed()
+
+        Espresso.pressBack()
+        rule.waitForIdle()
+        rule.onNodeWithText("What's your age range?").assertIsDisplayed()
+        rule.onNodeWithText("60–69").assertIsSelected()
+
+        Espresso.pressBack()
+        rule.waitForIdle()
+        rule.onNodeWithText("What should we call you?").assertIsDisplayed()
+        assertEquals("Margaret", vm.state.value.firstName)
+        assertEquals("Ellis", vm.state.value.lastName)
     }
 }
