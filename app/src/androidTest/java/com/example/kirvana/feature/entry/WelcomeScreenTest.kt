@@ -93,8 +93,12 @@ class WelcomeScreenTest {
     @Test
     fun featureCards_stack_atLargeFontScale() {
         launch(fontScale = 2f)
+        // At 200% the cards sit below the fold of the scrolling middle region; scroll them into view
+        // so both have real layout bounds before comparing.
+        rule.onNodeWithTag(WELCOME_FEATURE_CHECK_TAG).performScrollTo()
+        rule.onNodeWithTag(WELCOME_FEATURE_DOCTOR_TAG).performScrollTo()
         val check = rule.onNodeWithTag(WELCOME_FEATURE_CHECK_TAG).getBoundsInRoot()
         val doctor = rule.onNodeWithTag(WELCOME_FEATURE_DOCTOR_TAG).getBoundsInRoot()
-        assertTrue(doctor.top >= check.bottom)
+        assertTrue("check=$check doctor=$doctor", doctor.top >= check.bottom)
     }
 }
