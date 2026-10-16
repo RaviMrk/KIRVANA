@@ -18,7 +18,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import org.junit.Assert.assertNotEquals
@@ -27,6 +26,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -180,5 +180,30 @@ class SelectionComponentsTest {
             b[b.width / 2, b.height / 2].toArgb()
         }
         assertNotEquals(start, mid)
+    }
+
+    @Test fun bottomNav_activePill_is64x32dp() {
+        rule.setContent { KirvanaTheme { KBottomNav(current = MainTab.LEARN, onSelect = {}) } }
+        val bmp = rule.onNodeWithText("Learn").assertIsDisplayed().let {
+            rule.onRoot().captureToImage().toPixelMap()
+        }
+        val primary = com.example.kirvana.ui.theme.KColors.Primary.toArgb()
+        val d = rule.density.density
+        val isPrimary = { x: Int, y: Int -> bmp[x, y].toArgb() == primary }
+        var minY = Int.MAX_VALUE
+        for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (isPrimary(x, y)) { minY = minOf(minY, y) }
+        // Row through the pill centre: icon is white, but extent left..right is still the pill.
+        val rowY = minY + (16 * d).toInt()
+        val xs = (0 until bmp.width).filter { isPrimary(it, rowY) }
+        val widthPx = xs.max() - xs.min() + 1
+        // Column 46dp from the left edge is on the straight section (16-48dp) and right of the icon (20-44dp); walk up/down from the centre row.
+        val colX = xs.min() + (46 * d).toInt()
+        var top = rowY
+        while (top > 0 && isPrimary(colX, top - 1)) top--
+        var bottom = rowY
+        while (bottom < bmp.height - 1 && isPrimary(colX, bottom + 1)) bottom++
+        val heightPx = bottom - top + 1
+        assertEquals(64 * d, widthPx.toFloat(), 2f)
+        assertEquals(32 * d, heightPx.toFloat(), 2f)
     }
 }
