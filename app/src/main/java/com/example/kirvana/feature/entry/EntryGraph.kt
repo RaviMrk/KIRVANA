@@ -4,7 +4,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.example.kirvana.navigation.Routes
-import com.example.kirvana.navigation.StubScreen
 
 fun NavGraphBuilder.entryGraph(nav: NavHostController) {
     composable(Routes.SPLASH) {
@@ -24,6 +23,10 @@ fun NavGraphBuilder.entryGraph(nav: NavHostController) {
         )
     }
     composable(Routes.TOUR) {
-        StubScreen("S-03 Tour", "Get started" to { nav.navigate(Routes.CREATE_ACCOUNT) })
+        // viewModel() inside TourRoute is scoped to this back-stack entry (SavedStateHandle provided by it).
+        TourRoute(
+            onSkip = { nav.navigate(Routes.CREATE_ACCOUNT) },
+            onDone = { nav.navigate(Routes.CREATE_ACCOUNT) },
+        )
     }
 }
