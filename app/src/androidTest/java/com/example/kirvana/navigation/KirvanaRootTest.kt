@@ -1,138 +1,107 @@
 package com.example.kirvana.navigation
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.test.espresso.Espresso
+import androidx.test.espresso.NoActivityResumedException
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.kirvana.ui.theme.KirvanaTheme
-import org.junit.Before
+import com.example.kirvana.MainActivity
+import com.example.kirvana.e2e.LONG
+import com.example.kirvana.e2e.bottomNavExists
+import com.example.kirvana.e2e.logInToHome
+import com.example.kirvana.e2e.tap
+import com.example.kirvana.e2e.tapTab
+import com.example.kirvana.e2e.waitForGone
+import com.example.kirvana.e2e.waitForText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * Navigation-shell behaviour against the real screens: bottom-nav visibility and back-stack rules.
+ * The full click-through journeys live in the e2e package.
+ */
 @RunWith(AndroidJUnit4::class)
 class KirvanaRootTest {
 
     @get:Rule
-    val rule = createComposeRule()
-
-    @Before
-    fun setUp() {
-        rule.setContent { KirvanaTheme { KirvanaRoot() } }
-    }
-
-    private fun click(text: String) {
-        rule.onNodeWithText(text).performClick()
-        rule.waitForIdle()
-    }
-
-    private fun assertScreen(label: String) {
-        rule.onNodeWithText(label).assertIsDisplayed()
-    }
-
-    private fun bottomNav() = rule.onNodeWithTag(BOTTOM_NAV_TAG)
-
-    private fun clickTab(label: String) {
-        rule.onNode(hasText(label) and hasAnyAncestor(hasTestTag(BOTTOM_NAV_TAG))).performClick()
-        rule.waitForIdle()
-    }
-
-    private fun goToAllSet() {
-        click("Continue")
-        assertScreen("S-02 Welcome")
-        click("Get started")
-        assertScreen("S-03 Tour")
-        click("Skip")
-        assertScreen("S-04 Create account")
-        click("Continue with Google")
-        assertScreen("S-10 Profile")
-        click("Finish profile")
-        assertScreen("S-11 Location")
-        click("Not now")
-        assertScreen("S-12 Your privacy")
-        click("Continue")
-        assertScreen("S-13 Notifications")
-        click("Maybe later")
-        assertScreen("S-14 All set")
-    }
+    val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun startsAtSplashWithoutBottomNav() {
-        assertScreen("S-01 Splash")
-        bottomNav().assertDoesNotExist()
+        with(rule) {
+            onNode(androidx.compose.ui.test.hasText("Know your heart before it speaks.")).assertIsDisplayed()
+            check(!bottomNavExists())
+        }
     }
 
     @Test
-    fun onboardingStubsLeadToHomeWithBottomNav() {
-        goToAllSet()
-        bottomNav().assertDoesNotExist()
-        click("Go to Home")
-        rule.onNodeWithText("Home is coming soon.").assertIsDisplayed()
-        bottomNav().assertIsDisplayed()
+    fun entryAndAuthScreensHaveNoBottomNav() {
+        with(rule) {
+            waitForText("Know your heart with ease")
+            check(!bottomNavExists())
+            tap("Get started")
+            waitForText("Skip"); tap("Skip")
+            waitForText("Create your account")
+            check(!bottomNavExists())
+        }
     }
 
     @Test
-    fun startHeartRiskCheckOpensCheckTabAndBackGoesHome() {
-        goToAllSet()
-        click("Start heart risk check")
-        rule.onNodeWithText("Check is coming soon.").assertIsDisplayed()
-        bottomNav().assertIsDisplayed()
-        Espresso.pressBack()
-        rule.waitForIdle()
-        rule.onNodeWithText("Home is coming soon.").assertIsDisplayed()
+    fun bottomNavVisibleOnTabsHiddenOnArticleAndRestoredOnBack() {
+        with(rule) {
+            logInToHome()
+            onNode(hasTestTag(BOTTOM_NAV_TAG)).assertIsDisplayed()
+
+            tapTab("Learn")
+            waitForText("Your blood pressure numbers, explained")
+            onNode(hasTestTag(BOTTOM_NAV_TAG)).assertIsDisplayed()
+
+            tap("Your blood pressure numbers, explained")
+            waitForText("Medically reviewed")
+            check(!bottomNavExists()) { "Article must hide the bottom nav" }
+
+            Espresso.pressBack()
+            waitForText("Your blood pressure numbers, explained")
+            waitUntil(LONG) { bottomNavExists() }
+            onNode(hasTestTag(BOTTOM_NAV_TAG)).assertIsDisplayed()
+        }
     }
 
     @Test
-    fun bottomNavVisibleOnTabsHiddenOnArticle() {
-        click("Continue")
-        click("Log in")
-        assertScreen("S-05 Log in")
-        click("Log in")
-        rule.onNodeWithText("Home is coming soon.").assertIsDisplayed()
-        bottomNav().assertIsDisplayed()
-
-        clickTab("Learn")
-        assertScreen("S-15 Learn")
-        bottomNav().assertIsDisplayed()
-
-        click("Open article")
-        assertScreen("S-16 Article · bp-explained")
-        bottomNav().assertDoesNotExist()
-
-        Espresso.pressBack()
-        rule.waitForIdle()
-        assertScreen("S-15 Learn")
-        bottomNav().assertIsDisplayed()
+    fun backFromHomeExitsTheApp() {
+        with(rule) {
+            logInToHome()
+            try {
+                Espresso.pressBack()
+            } catch (_: NoActivityResumedException) {
+                // Espresso reports "Pressed back and killed the app": exactly what we expect.
+            }
+            waitUntil(LONG) { activityRule.scenario.state == Lifecycle.State.DESTROYED }
+        }
     }
 
     @Test
-    fun forgotPasswordRoundTripReturnsToLogin() {
-        click("Continue")
-        click("Log in")
-        click("Forgot password?")
-        assertScreen("S-09a Forgot password")
-        click("Send")
-        assertScreen("S-09b Check your email · margaret.ellis@gmail.com")
-        click("Back to log in")
-        assertScreen("S-05 Log in")
+    fun backFromProfileAfterFinishAuthDoesNotReturnToAuth() {
+        with(rule) {
+            waitForText("Know your heart with ease")
+            tap("Get started")
+            waitForText("Skip"); tap("Skip")
+            waitForText("Create your account")
+            tap("Continue with Google") // mock sign-in -> finishAuth()
+            waitForText("What should we call you?")
+
+            Espresso.pressBack() // step 1 of the profile: leaves the screen
+            waitForGone("What should we call you?")
+            check(onAllNodesText("Create your account").isEmpty()) { "auth graph must be gone from the back stack" }
+            check(onAllNodesText("Sign up with email").isEmpty())
+            check(onAllNodesText("Enter the 6-digit code").isEmpty())
+            check(onAllNodesText("Welcome back").isEmpty())
+        }
     }
 
-    @Test
-    fun phoneSignUpPassesChannelToOtp() {
-        click("Continue")
-        click("Get started")
-        click("Skip")
-        click("Continue with phone")
-        assertScreen("S-07 Phone number")
-        click("Send code")
-        assertScreen("S-08 Verify code · SMS")
-        click("Change number or email")
-        assertScreen("S-07 Phone number")
-    }
+    private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllNodesText(text: String) =
+        onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes()
 }
