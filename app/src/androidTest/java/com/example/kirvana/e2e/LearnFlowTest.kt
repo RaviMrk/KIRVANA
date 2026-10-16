@@ -16,6 +16,9 @@ class LearnFlowTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
+    /** Learn-specific back signal: a Learn list item, not the (ambiguous) "Learn" label. */
+    private fun waitForLearnList() = rule.waitForText("Your blood pressure numbers, explained")
+
     private fun goToLearn() {
         with(rule) {
             logInToHome()
@@ -34,11 +37,15 @@ class LearnFlowTest {
             // Bookmarks live for the whole process: undo a save left behind by another test.
             if (onAllNodesWithContentDescription("Saved").fetchSemanticsNodes().isNotEmpty()) {
                 onNodeWithContentDescription("Saved").performClick()
+                waitForDescription("Save")
+                // Snackbars queue: let any earlier one finish before the one under test.
+                waitForGone("Saved to your list")
             }
             onNodeWithContentDescription("Save").performClick()
             waitForText("Saved to your list")
+            waitForDescription("Saved") // the action itself flipped to its saved state
             pressBack()
-            waitForText("Learn")
+            waitForLearnList()
             waitUntil(LONG) { bottomNavExists() }
         }
     }
@@ -62,7 +69,7 @@ class LearnFlowTest {
             tap("5 gentle exercises for a stronger heart")
             waitForText("CC on"); tap("CC on"); waitForText("CC off")
             pressBack()
-            waitForText("Learn")
+            waitForLearnList()
             tap("Nutrition")
             tap("A week of heart-healthy meals")
             waitForText("Image 1 of 8")

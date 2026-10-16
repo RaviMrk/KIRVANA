@@ -3,6 +3,8 @@ package com.example.kirvana.e2e
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -23,27 +25,40 @@ const val LONG = 5_000L
 
 typealias E2eRule = AndroidComposeTestRule<*, *>
 
-fun E2eRule.waitForText(text: String, substring: Boolean = false) {
+/** waitUntil that, on timeout, names what was missing and dumps the semantics tree. */
+fun E2eRule.waitOrDump(what: String, condition: () -> Boolean) {
     try {
-        waitUntil(LONG) { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(LONG, condition)
     } catch (e: ComposeTimeoutException) {
-        // Name what was missing and what the screen actually showed.
-        throw AssertionError("Text \"$text\" never appeared. Screen:\n${onRoot().printToString(maxDepth = 12)}", e)
+        throw AssertionError("$what. Screen:\n${onRoot().printToString(maxDepth = 12)}", e)
     }
 }
 
+fun E2eRule.waitForText(text: String, substring: Boolean = false) =
+    waitOrDump("Text \"$text\" never appeared") {
+        onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+    }
+
 fun E2eRule.waitForDescription(description: String) =
-    waitUntil(LONG) { onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty() }
+    waitOrDump("Content description \"$description\" never appeared") {
+        onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
+    }
 
 fun E2eRule.waitForGone(text: String, substring: Boolean = false) =
-    waitUntil(LONG) { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isEmpty() }
+    waitOrDump("Text \"$text\" never went away") {
+        onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isEmpty()
+    }
 
-/** Waits for [text], scrolls it into view only if it sits in a scroll container, then clicks it. */
+/**
+ * Waits for [text], scrolls it into view only when it sits inside a scrollable container (decided up
+ * front, so a genuine scroll failure still throws), then clicks it.
+ */
 fun E2eRule.tap(text: String) {
     waitForText(text)
     val node = onNodeWithText(text)
-    // performScrollTo() throws when the node has no scrollable ancestor (fixed screens).
-    runCatching { node.performScrollTo() }
+    val inScrollable = onAllNodes(hasScrollAction() and hasAnyDescendant(hasText(text)))
+        .fetchSemanticsNodes().isNotEmpty()
+    if (inScrollable) node.performScrollTo()
     node.performClick()
 }
 
@@ -52,7 +67,7 @@ fun fieldMatcher(label: String): SemanticsMatcher =
     hasContentDescription(label) and hasSetTextAction()
 
 fun E2eRule.typeInto(label: String, value: String) {
-    waitUntil(LONG) { onAllNodes(fieldMatcher(label)).fetchSemanticsNodes().isNotEmpty() }
+    waitOrDump("Field \"$label\" never appeared") { onAllNodes(fieldMatcher(label)).fetchSemanticsNodes().isNotEmpty() }
     // SessionStore keeps the email/phone for the whole process, so a field can start pre-filled by an
     // earlier test. Replace instead of append.
     onNode(fieldMatcher(label)).performTextReplacement(value)
@@ -63,7 +78,7 @@ fun otpMatcher(): SemanticsMatcher =
     hasContentDescription("Verification code", substring = true) and hasSetTextAction()
 
 fun E2eRule.typeOtp(code: String) {
-    waitUntil(LONG) { onAllNodes(otpMatcher()).fetchSemanticsNodes().isNotEmpty() }
+    waitOrDump("OTP field never appeared") { onAllNodes(otpMatcher()).fetchSemanticsNodes().isNotEmpty() }
     onNode(otpMatcher()).performTextInput(code)
 }
 
@@ -71,7 +86,7 @@ fun bottomNavTab(label: String): SemanticsMatcher =
     hasText(label) and hasAnyAncestor(hasTestTag(BOTTOM_NAV_TAG))
 
 fun E2eRule.tapTab(label: String) {
-    waitUntil(LONG) { onAllNodes(bottomNavTab(label)).fetchSemanticsNodes().isNotEmpty() }
+    waitOrDump("Bottom-nav tab \"$label\" never appeared") { onAllNodes(bottomNavTab(label)).fetchSemanticsNodes().isNotEmpty() }
     onNode(bottomNavTab(label)).performClick()
 }
 

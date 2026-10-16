@@ -24,9 +24,12 @@ fun NavHostController.enterMain(tab: MainTab = MainTab.HOME) {
     }
 }
 
-/** After sign-up/sign-in: go to Profile and drop the auth graph from the back stack. */
+/**
+ * After sign-up/sign-in: go to Profile and clear the whole back stack (Splash, Welcome, Tour, auth),
+ * so Profile is the root and Back from its first step exits the app.
+ */
 fun NavHostController.finishAuth() {
     navigate(Routes.PROFILE) {
-        popUpTo(Routes.AUTH_GRAPH) { inclusive = true }
+        popUpTo(graph.id) { inclusive = true }
     }
 }

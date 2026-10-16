@@ -32,6 +32,7 @@ class KirvanaRootTest {
     @Test
     fun startsAtSplashWithoutBottomNav() {
         with(rule) {
+            waitForText("Know your heart before it speaks.")
             onNode(androidx.compose.ui.test.hasText("Know your heart before it speaks.")).assertIsDisplayed()
             check(!bottomNavExists())
         }
@@ -84,7 +85,7 @@ class KirvanaRootTest {
     }
 
     @Test
-    fun backFromProfileAfterFinishAuthDoesNotReturnToAuth() {
+    fun backFromProfileStepOneAfterAuthExitsTheApp() {
         with(rule) {
             waitForText("Know your heart with ease")
             tap("Get started")
@@ -93,15 +94,13 @@ class KirvanaRootTest {
             tap("Continue with Google") // mock sign-in -> finishAuth()
             waitForText("What should we call you?")
 
-            Espresso.pressBack() // step 1 of the profile: leaves the screen
-            waitForGone("What should we call you?")
-            check(onAllNodesText("Create your account").isEmpty()) { "auth graph must be gone from the back stack" }
-            check(onAllNodesText("Sign up with email").isEmpty())
-            check(onAllNodesText("Enter the 6-digit code").isEmpty())
-            check(onAllNodesText("Welcome back").isEmpty())
+            // finishAuth() clears the whole back stack, so Profile is the root: Back exits.
+            try {
+                Espresso.pressBack()
+            } catch (_: NoActivityResumedException) {
+                // Espresso reports "Pressed back and killed the app": exactly what we expect.
+            }
+            waitUntil(LONG) { activityRule.scenario.state == Lifecycle.State.DESTROYED }
         }
     }
-
-    private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllNodesText(text: String) =
-        onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes()
 }
