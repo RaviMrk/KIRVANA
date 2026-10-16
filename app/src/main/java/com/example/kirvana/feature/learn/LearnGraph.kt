@@ -21,9 +21,8 @@ fun NavGraphBuilder.learnGraph(nav: NavHostController) {
         ArticleRoute(onBack = back, onOpen = { item -> nav.navigate(routeFor(item)) })
     }
 
-    // VIDEO: replaced in Task 21
-    composable(Routes.VIDEO, arguments = idArgument) { entry ->
-        StubScreen("Video ${entry.arguments?.getString("id")}", "Back" to back)
+    composable(Routes.VIDEO, arguments = idArgument) {
+        VideoRoute(onBack = back)
     }
 
     // GALLERY: replaced in Task 22
