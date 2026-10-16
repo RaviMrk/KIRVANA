@@ -17,7 +17,8 @@ fun NavGraphBuilder.learnGraph(nav: NavHostController) {
     }
 
     composable(Routes.ARTICLE, arguments = idArgument) {
-        ArticleRoute(onBack = back, onOpen = { item -> nav.navigate(routeFor(item)) { launchSingleTop = true } })
+        // No launchSingleTop here: related article -> article is the same destination and would reuse the entry.
+        ArticleRoute(onBack = back, onOpen = { item -> nav.navigate(routeFor(item)) })
     }
 
     composable(Routes.VIDEO, arguments = idArgument) {

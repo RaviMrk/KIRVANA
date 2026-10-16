@@ -37,3 +37,4 @@ Package: `com.example.kirvana`.
 - Legal, consent, ZIP and privacy-sheet copy needs product / legal sign-off.
 - The sign-up failure path is silent (unreachable with the mock); wire error UI when a real backend is added.
 - After process death, the OTP screen shows an empty destination with the mock repository.
+- Replace the placeholder Terms / Privacy URLs (`https://kirvana.example/terms`, `https://kirvana.example/privacy`) with the real pages.

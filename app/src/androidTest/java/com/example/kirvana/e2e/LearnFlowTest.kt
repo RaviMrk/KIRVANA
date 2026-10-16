@@ -4,7 +4,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.test.espresso.Espresso.pressBack
@@ -75,6 +78,30 @@ class LearnFlowTest {
             waitForText("Image 1 of 8")
             onNodeWithContentDescription("Next image").performClick()
             waitForText("Image 2 of 8")
+        }
+    }
+
+    @Test
+    fun relatedArticle_opensThatArticle_andBackReturnsToFirst() {
+        goToLearn()
+        with(rule) {
+            tap("Your blood pressure numbers, explained")
+            waitForText("Medically reviewed")
+            // Related cards sit in a lazy list: scroll the list to the node before tapping it.
+            onNode(androidx.compose.ui.test.hasScrollAction())
+                .performScrollToNode(androidx.compose.ui.test.hasText("How to take your blood pressure at home"))
+            onNodeWithText("How to take your blood pressure at home").performClick()
+            // The new article opens at its top: its title is the heading and the first article's is gone.
+            waitUntil(LONG) { onAllNodes(androidx.compose.ui.test.hasScrollAction()).fetchSemanticsNodes().size == 1 }
+            onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToIndex(0)
+            waitForText("How to take your blood pressure at home")
+            waitForGone("Your blood pressure numbers, explained")
+            pressBack()
+            // Wait for the transition to settle to a single scrollable (the first article's list).
+            waitUntil(LONG) { onAllNodes(androidx.compose.ui.test.hasScrollAction()).fetchSemanticsNodes().size == 1 }
+            onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToIndex(0)
+            waitForText("Your blood pressure numbers, explained")
+            waitForGone("How to take your blood pressure at home")
         }
     }
 }
