@@ -61,12 +61,14 @@ internal fun ProfileRoute(
     vm: ProfileViewModel,
     onExit: () -> Unit,
     onFinished: () -> Unit,
+    /** False when Profile is the back-stack root: step 1 then has no Up arrow (system Back still exits). */
+    canExitFromTopBar: Boolean = true,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     BackHandler { if (!vm.back()) onExit() }
     ProfileScreen(
         state = state,
-        onBack = { if (!vm.back()) onExit() },
+        onBack = if (state.step == 1 && !canExitFromTopBar) null else ({ if (!vm.back()) onExit() }),
         onFirstNameChange = vm::onFirstNameChange,
         onLastNameChange = vm::onLastNameChange,
         onNicknameChange = vm::onNicknameChange,
@@ -86,7 +88,7 @@ internal fun ProfileRoute(
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onFirstNameChange: (String) -> Unit,
     onLastNameChange: (String) -> Unit,
     onNicknameChange: (String) -> Unit,

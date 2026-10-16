@@ -120,4 +120,18 @@ class ProfileScreenTest {
         rule.waitForIdle()
         assertTrue(exited)
     }
+
+    @Test
+    fun topBarBackArrow_hiddenOnStepOneWhenRoot_shownOnStepTwo() {
+        val vm = ProfileViewModel(SessionStore(), AppLanguage.EN)
+        rule.setContent {
+            KirvanaTheme { ProfileRoute(vm = vm, onExit = {}, onFinished = {}, canExitFromTopBar = false) }
+        }
+        rule.onNodeWithContentDescription("Back").assertDoesNotExist()
+
+        vm.onFirstNameChange("Margaret")
+        vm.onLastNameChange("Ellis")
+        rule.runOnIdle { check(vm.next()) }
+        rule.onNodeWithContentDescription("Back").assertExists()
+    }
 }

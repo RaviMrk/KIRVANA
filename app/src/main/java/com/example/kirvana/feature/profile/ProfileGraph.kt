@@ -20,6 +20,7 @@ fun NavGraphBuilder.profileGraph(nav: NavHostController) {
                 // After finishAuth() Profile is the back-stack root: Back from step 1 leaves the app.
                 if (nav.previousBackStackEntry != null) nav.popBackStack() else context.findActivity()?.finish()
             },
+            canExitFromTopBar = nav.previousBackStackEntry != null,
             onFinished = { nav.navigate(Routes.LOCATION) { launchSingleTop = true } },
         )
     }
