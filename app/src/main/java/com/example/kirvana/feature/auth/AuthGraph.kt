@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,7 +21,6 @@ import com.example.kirvana.data.auth.OtpChannel
 import com.example.kirvana.data.auth.SocialProvider
 import com.example.kirvana.navigation.MainTab
 import com.example.kirvana.navigation.Routes
-import com.example.kirvana.navigation.StubScreen
 import com.example.kirvana.navigation.enterMain
 import com.example.kirvana.navigation.finishAuth
 
@@ -73,7 +72,7 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
         composable(Routes.EMAIL_SIGNUP) { entry ->
             val vm = authViewModel(nav, entry)
             val state by vm.state.collectAsStateWithLifecycle()
-            AuthEventsEffect(vm, nav)          // EmailCodeSent → otp(EMAIL)
+            AuthEventsEffect(vm, nav)
             EmailSignUpScreen(
                 state = state,
                 onBack = { nav.popBackStack() },
@@ -83,10 +82,11 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
                 onCreateAccount = vm::createAccount,
             )
         }
+
         composable(Routes.PHONE) { entry ->
             val vm = authViewModel(nav, entry)
             val state by vm.state.collectAsStateWithLifecycle()
-            AuthEventsEffect(vm, nav)          // SmsCodeSent → otp(SMS)
+            AuthEventsEffect(vm, nav)
             var pickerOpen by rememberSaveable { mutableStateOf(false) }
             var query by rememberSaveable { mutableStateOf("") }
             PhoneScreen(
@@ -102,6 +102,7 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
                 onSendCode = vm::sendSmsCode,
             )
         }
+
         composable(Routes.OTP, arguments = listOf(navArgument("channel") { type = NavType.StringType })) {
             val vm: OtpViewModel = viewModel(factory = OtpViewModel.Factory)
             val state by vm.state.collectAsStateWithLifecycle()
@@ -114,18 +115,40 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
                 onTryAgain = vm::tryAgain,
                 onResend = vm::resend,
                 onSendNewCode = vm::sendNewCode,
-                onContinue = { nav.finishAuth() },      // no auto-redirect: only on tap
+                onContinue = { nav.finishAuth() },
             )
         }
+
         composable(
             Routes.FORGOT_PASSWORD,
-            arguments = listOf(navArgument("email") { type = NavType.StringType; defaultValue = "" }),
-        ) { entry ->
-            val email = entry.arguments?.getString("email").orEmpty()
-            StubScreen("S-09a Forgot password", "Send reset link" to { nav.navigate(Routes.checkEmail(email)) })
+            arguments = listOf(navArgument(PasswordResetViewModel.ARG_EMAIL) { type = NavType.StringType; defaultValue = "" }),
+        ) {
+            val vm: PasswordResetViewModel = viewModel(factory = PasswordResetViewModel.Factory)
+            val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(vm) {
+                vm.events.collect { event ->
+                    // An empty path segment would crash route matching, so never navigate with a blank email.
+                    if (event is PasswordResetEvent.LinkSent && event.email.isNotBlank()) {
+                        nav.navigate(Routes.checkEmail(event.email))
+                    }
+                }
+            }
+            ForgotPasswordScreen(
+                state = state,
+                onBack = { nav.popBackStack() },
+                onEmailChange = vm::onEmailChange,
+                onEmailBlur = vm::onEmailBlur,
+                onSend = vm::sendLink,
+                onBackToLogIn = { nav.backToLogIn() },
+            )
         }
-        composable(Routes.CHECK_EMAIL, arguments = listOf(navArgument("email") { type = NavType.StringType })) {
-            StubScreen("S-09b Check email", "Back to log in" to { nav.popBackStack(Routes.LOGIN, false) })
+
+        composable(
+            Routes.CHECK_EMAIL,
+            arguments = listOf(navArgument(PasswordResetViewModel.ARG_EMAIL) { type = NavType.StringType }),
+        ) {
+            val vm: PasswordResetViewModel = viewModel(factory = PasswordResetViewModel.Factory)
+            CheckEmailRoute(vm = vm, onBackToLogIn = { nav.backToLogIn() })
         }
     }
 }
@@ -150,4 +173,9 @@ private fun AuthEventsEffect(vm: AuthViewModel, nav: NavHostController) {
             }
         }
     }
+}
+
+/** Contract edge: popBackStack(LOGIN, false). Falls back to opening LOGIN if it is somehow not on the stack. */
+private fun NavHostController.backToLogIn() {
+    if (!popBackStack(Routes.LOGIN, inclusive = false)) navigate(Routes.LOGIN)
 }
