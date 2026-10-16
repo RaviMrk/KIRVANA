@@ -12,15 +12,15 @@ import com.example.kirvana.navigation.enterMain
 
 fun NavGraphBuilder.permissionsGraph(nav: NavHostController) {
     composable(Routes.LOCATION) {
-        LocationRoute(vm = activityPermissionsViewModel(), onDone = { nav.navigate(Routes.CONSENT) })
+        LocationRoute(vm = activityPermissionsViewModel(), onDone = { nav.navigate(Routes.CONSENT) { launchSingleTop = true } })
     }
     composable(Routes.CONSENT) {
         val vm: ConsentViewModel = viewModel(factory = ConsentViewModel.Factory)
         ConsentRoute(
             vm = vm,
             onBack = { nav.popBackStack() },
-            onLearnMore = { item -> nav.navigate(Routes.consentDetail(item.routeArg)) },
-            onContinue = { nav.navigate(Routes.NOTIFICATIONS) },
+            onLearnMore = { item -> nav.navigate(Routes.consentDetail(item.routeArg)) { launchSingleTop = true } },
+            onContinue = { nav.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true } },
         )
     }
     composable(
@@ -33,7 +33,7 @@ fun NavGraphBuilder.permissionsGraph(nav: NavHostController) {
         )
     }
     composable(Routes.NOTIFICATIONS) {
-        NotificationsRoute(vm = activityPermissionsViewModel(), onDone = { nav.navigate(Routes.ALL_SET) })
+        NotificationsRoute(vm = activityPermissionsViewModel(), onDone = { nav.navigate(Routes.ALL_SET) { launchSingleTop = true } })
     }
     composable(Routes.ALL_SET) {
         val vm: AllSetViewModel = viewModel(factory = AllSetViewModel.Factory)

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.example.kirvana.ui.theme.KColors
+import com.example.kirvana.ui.theme.KShapes
 import com.example.kirvana.ui.theme.KTextExtras
 
 enum class OtpVisualState { Default, Error, Expired, Success }
@@ -118,7 +118,7 @@ fun OtpField(
 
 @Composable
 private fun OtpBox(digit: Char?, isCurrent: Boolean, state: OtpVisualState, modifier: Modifier) {
-    val shape = RoundedCornerShape(if (state == OtpVisualState.Default) 16.dp else 20.dp)
+    val shape = KShapes.Card
     val fill = when (state) {
         OtpVisualState.Default -> KColors.Surface
         OtpVisualState.Error -> KColors.ErrorContainer
