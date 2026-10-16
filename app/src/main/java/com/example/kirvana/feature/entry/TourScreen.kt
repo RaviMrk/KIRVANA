@@ -95,9 +95,6 @@ fun TourRoute(
 ) {
     val page by viewModel.page.collectAsStateWithLifecycle()
 
-    // System Back steps back through the slides; on slide 1 it is not consumed, so the user returns to Welcome.
-    BackHandler(enabled = page > 0) { viewModel.back() }
-
     TourScreen(
         page = page,
         onNext = viewModel::next,
@@ -130,17 +127,25 @@ fun TourScreen(
             if (animationsEnabled) pagerState.animateScrollToPage(page) else pagerState.scrollToPage(page)
         }
     }
-    // pager -> VM (user swipes)
+    // pager -> VM: whenever scrolling goes idle, reconcile the VM with the page the pager settled on.
+    // (A drag that interrupts a programmatic scroll can settle on the old page without settledPage changing.)
+    val currentPage by rememberUpdatedState(page)
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }
+        snapshotFlow { pagerState.isScrollInProgress to pagerState.settledPage }
             .distinctUntilChanged()
-            .collect { currentOnPageSettled(it) }
+            .collect { (scrolling, settled) ->
+                if (!scrolling && settled != currentPage) currentOnPageSettled(settled)
+            }
     }
 
     val isLast = page == pageCount - 1
     val whenIdle: (() -> Unit) -> () -> Unit = { action ->
         { if (!pagerState.isScrollInProgress) action() }
     }
+
+    // System Back steps back through the slides (guarded like the Back arrow); on slide 1 it is not consumed,
+    // so the user returns to Welcome.
+    BackHandler(enabled = page > 0, onBack = whenIdle(onBack))
 
     Column(
         modifier = modifier

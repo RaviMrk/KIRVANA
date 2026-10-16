@@ -25,8 +25,8 @@ fun NavGraphBuilder.entryGraph(nav: NavHostController) {
     composable(Routes.TOUR) {
         // viewModel() inside TourRoute is scoped to this back-stack entry (SavedStateHandle provided by it).
         TourRoute(
-            onSkip = { nav.navigate(Routes.CREATE_ACCOUNT) },
-            onDone = { nav.navigate(Routes.CREATE_ACCOUNT) },
+            onSkip = { nav.navigate(Routes.CREATE_ACCOUNT) { launchSingleTop = true } },
+            onDone = { nav.navigate(Routes.CREATE_ACCOUNT) { launchSingleTop = true } },
         )
     }
 }

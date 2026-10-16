@@ -3,12 +3,15 @@ package com.example.kirvana.feature.entry
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.test.espresso.Espresso
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.kirvana.ui.theme.KirvanaTheme
@@ -107,5 +110,38 @@ class TourScreenTest {
         rule.onNodeWithTag(TOUR_PAGER_TAG).performTouchInput { swipeLeft() }
         rule.waitForIdle()
         rule.onNodeWithText("2 of 3").assertIsDisplayed()
+    }
+
+    @Test
+    fun systemBack_stepsFromSlide2ToSlide1() {
+        launch()
+        rule.onNodeWithText("Next").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("2 of 3").assertIsDisplayed()
+        Espresso.pressBack()
+        rule.waitForIdle()
+        rule.onNodeWithText("1 of 3").assertIsDisplayed()
+        rule.onNodeWithText("Understand your risk").assertIsDisplayed()
+    }
+
+    @Test
+    fun dragBackDuringNextAnimation_keepsCounterInSyncWithVisibleSlide() {
+        launch()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Next").performClick()
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeBy(80)
+        rule.onNodeWithTag(TOUR_PAGER_TAG).performTouchInput { swipeRight() }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        // Whichever slide the pager settled on, the counter, title and Back arrow must agree with it.
+        val onFirst = rule.onAllNodesWithText("Understand your risk").fetchSemanticsNodes().isNotEmpty()
+        if (onFirst) {
+            rule.onNodeWithText("1 of 3").assertIsDisplayed()
+            rule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        } else {
+            rule.onNodeWithText("2 of 3").assertIsDisplayed()
+            rule.onNodeWithText("Talk to a cardiologist").assertIsDisplayed()
+        }
     }
 }
