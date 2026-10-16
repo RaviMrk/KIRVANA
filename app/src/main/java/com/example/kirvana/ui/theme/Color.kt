@@ -26,4 +26,5 @@ object KColors {
     val ErrorContainer = Color(0xFFFCE9E7)
     val DisabledContainer = Color(0xFFE4E7EC)
     val OnDisabled = Color(0xFF5B6270)          // 5.0:1 on DisabledContainer
+    val Scrim = Color(0x8C1A1F2B)               // rgba(26,31,43,.55) — modal sheet scrim
 }

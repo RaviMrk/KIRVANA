@@ -49,8 +49,6 @@ import com.example.kirvana.ui.theme.KColors
 import com.example.kirvana.ui.theme.KShapes
 import kotlinx.coroutines.launch
 
-private val SheetScrim = Color(0x8C1A1F2B) // rgba(26,31,43,.55)
-
 /** S-16c. Each tap calls [onSelect] right away, so the article behind updates live. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,7 +68,7 @@ internal fun TextSizeSheet(
         sheetState = sheetState,
         shape = KShapes.Sheet,
         containerColor = KColors.Surface,
-        scrimColor = SheetScrim,
+        scrimColor = KColors.Scrim,
         dragHandle = {
             Box(
                 Modifier

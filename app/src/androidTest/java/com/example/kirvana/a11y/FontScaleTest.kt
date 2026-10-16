@@ -2,6 +2,7 @@ package com.example.kirvana.a11y
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -92,7 +93,7 @@ class FontScaleTest {
         val vm = ProfileViewModel(SessionStore(), AppLanguage.EN)
         setScaled(2f) {
             ProfileScreen(
-                state = vm.state.value,
+                state = vm.state.collectAsState().value,
                 onBack = {}, onFirstNameChange = {}, onLastNameChange = {}, onNicknameChange = {},
                 onAgeSelect = {}, onSexSelect = {}, onLanguageSelect = {}, onContinue = {},
             )
