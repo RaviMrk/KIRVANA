@@ -6,42 +6,25 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.kirvana.navigation.Routes
-import com.example.kirvana.navigation.StubScreen
+
+private val idArgument = listOf(navArgument("id") { type = NavType.StringType })
 
 fun NavGraphBuilder.learnGraph(nav: NavHostController) {
+    val back: () -> Unit = { nav.popBackStack() }
+
     composable(Routes.LEARN) {
-        StubScreen(
-            "S-15 Learn",
-            "Open article" to { nav.navigate(Routes.article("bp-explained")) },
-            "Open video" to { nav.navigate(Routes.video("gentle-exercises")) },
-            "Open gallery" to { nav.navigate(Routes.gallery("heart-meals")) },
-        )
+        LearnRoute(onOpen = { item -> nav.navigate(routeFor(item)) })
     }
-    composable(Routes.ARTICLE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-        StubScreen(
-            "S-16 Article · ${entry.arguments?.getString("id").orEmpty()}",
-            "Back" to {
-                nav.popBackStack()
-                Unit
-            },
-        )
+
+    composable(Routes.ARTICLE, arguments = idArgument) {
+        ArticleRoute(onBack = back, onOpen = { item -> nav.navigate(routeFor(item)) })
     }
-    composable(Routes.VIDEO, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-        StubScreen(
-            "S-17 Video · ${entry.arguments?.getString("id").orEmpty()}",
-            "Back" to {
-                nav.popBackStack()
-                Unit
-            },
-        )
+
+    composable(Routes.VIDEO, arguments = idArgument) {
+        VideoRoute(onBack = back)
     }
-    composable(Routes.GALLERY, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-        StubScreen(
-            "S-18 Gallery · ${entry.arguments?.getString("id").orEmpty()}",
-            "Back" to {
-                nav.popBackStack()
-                Unit
-            },
-        )
+
+    composable(Routes.GALLERY, arguments = idArgument) {
+        GalleryRoute(onBack = back)
     }
 }
