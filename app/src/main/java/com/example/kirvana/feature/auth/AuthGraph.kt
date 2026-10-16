@@ -103,7 +103,19 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
             )
         }
         composable(Routes.OTP, arguments = listOf(navArgument("channel") { type = NavType.StringType })) {
-            StubScreen("S-08 OTP", "Continue" to { nav.finishAuth() })
+            val vm: OtpViewModel = viewModel(factory = OtpViewModel.Factory)
+            val state by vm.state.collectAsStateWithLifecycle()
+            OtpScreen(
+                state = state,
+                onBack = { nav.popBackStack() },
+                onChangeDestination = { nav.popBackStack() },
+                onCodeChange = vm::onCodeChange,
+                onVerify = vm::verify,
+                onTryAgain = vm::tryAgain,
+                onResend = vm::resend,
+                onSendNewCode = vm::sendNewCode,
+                onContinue = { nav.finishAuth() },      // no auto-redirect: only on tap
+            )
         }
         composable(
             Routes.FORGOT_PASSWORD,
