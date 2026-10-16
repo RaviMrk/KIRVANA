@@ -63,7 +63,7 @@ internal fun ProfileRoute(
     onFinished: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    BackHandler(enabled = state.step > 1) { vm.back() }
+    BackHandler { if (!vm.back()) onExit() }
     ProfileScreen(
         state = state,
         onBack = { if (!vm.back()) onExit() },
