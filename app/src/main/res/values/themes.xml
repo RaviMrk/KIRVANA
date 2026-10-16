@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.KIRVANA" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.KIRVANA" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Matches KColors.ScreenBackground so cold start never flashes white before the Compose splash draws. -->
+        <item name="android:windowBackground">@color/screen_background</item>
+    </style>
 </resources>
