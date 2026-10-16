@@ -15,6 +15,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import org.junit.Assert.assertNotEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
@@ -110,18 +117,68 @@ class SelectionComponentsTest {
             .assertHeightIsEqualTo(18.dp)
     }
 
-    @Test fun skeletonBlock_rendersWhenAnimating() {
+    @Test fun chip_exposesTabRole_and48dpTouchTarget_with40dpVisual() {
+        rule.setContent { KirvanaTheme { KChip(label = "Nutrition", selected = false, onClick = {}) } }
+        val node = rule.onNodeWithText("Nutrition")
+        node.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+        node.assertHeightIsEqualTo(40.dp)
+        node.assertTouchHeightIsEqualTo(48.dp)
+    }
+
+    @Test fun radioRow_exposesRadioButtonRole() {
+        rule.setContent { KirvanaTheme { RadioRow(label = "Female", selected = false, onClick = {}) } }
+        rule.onNodeWithText("Female").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+    }
+
+    @Test fun progressAndBrand_exposeSingleNodeDescriptions() {
+        rule.setContent {
+            KirvanaTheme {
+                Column {
+                    ProfileStepper(currentStep = 2)
+                    TourProgressBars(current = 0, count = 3)
+                    Wordmark()
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("Step 2 of 4: Age").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Step 1 of 3").assertIsDisplayed()
+        rule.onNodeWithContentDescription("KIRVANA").assertIsDisplayed()
+    }
+
+    private fun skeletonPixel(animate: Boolean, advanceMs: Long): Int {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             KirvanaTheme {
                 SkeletonBlockImpl(
                     modifier = Modifier.testTag("skeleton").size(88.dp),
                     shape = com.example.kirvana.ui.theme.KShapes.Input,
-                    animate = true,
+                    animate = animate,
                 )
             }
         }
-        rule.mainClock.advanceTimeBy(600)
-        rule.onNodeWithTag("skeleton").assertIsDisplayed()
+        rule.mainClock.advanceTimeBy(advanceMs)
+        val bmp = rule.onNodeWithTag("skeleton").captureToImage().toPixelMap()
+        return bmp[bmp.width / 2, bmp.height / 2].toArgb()
+    }
+
+    @Test fun skeletonBlock_staticWhenAnimationsOff_isOpaqueAndUnchanging() {
+        val first = skeletonPixel(animate = false, advanceMs = 0)
+        val later = rule.run {
+            mainClock.advanceTimeBy(600)
+            val b = onNodeWithTag("skeleton").captureToImage().toPixelMap()
+            b[b.width / 2, b.height / 2].toArgb()
+        }
+        assertEquals(first, later)
+        assertEquals(com.example.kirvana.ui.theme.KColors.DisabledContainer.toArgb(), first)
+    }
+
+    @Test fun skeletonBlock_pulsesWhenAnimating() {
+        val start = skeletonPixel(animate = true, advanceMs = 0)
+        val mid = rule.run {
+            mainClock.advanceTimeBy(600)
+            val b = onNodeWithTag("skeleton").captureToImage().toPixelMap()
+            b[b.width / 2, b.height / 2].toArgb()
+        }
+        assertNotEquals(start, mid)
     }
 }
