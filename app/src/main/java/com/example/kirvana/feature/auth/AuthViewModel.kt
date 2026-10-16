@@ -115,6 +115,11 @@ class AuthViewModel(
         _state.update { it.copy(password = value, passwordRules = PasswordRules.evaluate(value), loginError = null) }
     }
 
+    /** Called when moving between the log-in and sign-up flows so one flow's password never seeds the other. */
+    fun clearPassword() {
+        _state.update { it.copy(password = "", passwordRules = emptySet(), loginError = null) }
+    }
+
     fun onPhoneChange(raw: String) {
         val current = _state.value.phoneDigits
         // A field that already holds 10 digits ignores an 11th keystroke. Without this, a leading "1"

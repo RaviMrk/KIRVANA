@@ -103,4 +103,26 @@ class KirvanaRootTest {
             waitUntil(LONG) { activityRule.scenario.state == Lifecycle.State.DESTROYED }
         }
     }
+
+    @Test
+    fun createAccountAndLogInRoundTripsDoNotStackDuplicates() {
+        with(rule) {
+            waitForText("Know your heart with ease")
+            tap("Get started")
+            waitForText("Skip"); tap("Skip")
+            waitForText("Create your account")
+
+            repeat(2) {
+                tap("Log in"); waitForText("Welcome back")
+                tap("Create account"); waitForText("Create your account")
+            }
+
+            // One Back must leave the auth screens entirely: no repeated Create account / Log in underneath.
+            Espresso.pressBack()
+            waitForGone("Create your account")
+            check(onAllNodes(androidx.compose.ui.test.hasText("Welcome back")).fetchSemanticsNodes().isEmpty()) {
+                "Back landed on a stale Log in screen"
+            }
+        }
+    }
 }

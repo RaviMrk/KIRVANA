@@ -48,6 +48,8 @@ fun CreateAccountScreen(
     onPrivacy: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // While a social sign-in is in flight every other entry point is inert, so a second flow can't start.
+    val idle = socialLoading == null
     Column(modifier.authScreen()) {
         KTopBar(onBack = onBack)
         AuthProgress(visible = socialLoading != null)
@@ -67,17 +69,17 @@ fun CreateAccountScreen(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                GoogleButton(onClick = onGoogle, modifier = Modifier.fillMaxWidth())
-                AppleButton(onClick = onApple, modifier = Modifier.fillMaxWidth())
+                GoogleButton(onClick = { if (idle) onGoogle() }, modifier = Modifier.fillMaxWidth())
+                AppleButton(onClick = { if (idle) onApple() }, modifier = Modifier.fillMaxWidth())
                 SecondaryButton(
                     text = "Continue with email",
-                    onClick = onEmail,
+                    onClick = { if (idle) onEmail() },
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = Icons.Rounded.Mail,
                 )
                 SecondaryButton(
                     text = "Continue with phone",
-                    onClick = onPhone,
+                    onClick = { if (idle) onPhone() },
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = Icons.Rounded.Smartphone,
                 )
@@ -85,7 +87,7 @@ fun CreateAccountScreen(
             TermsText(onTerms = onTerms, onPrivacy = onPrivacy)
             Spacer(Modifier.height(8.dp))
         }
-        FooterPrompt(prompt = "Already have an account?", action = "Log in", onAction = onLogIn)
+        FooterPrompt(prompt = "Already have an account?", action = "Log in", onAction = { if (idle) onLogIn() })
     }
 }
 

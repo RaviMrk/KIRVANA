@@ -40,9 +40,9 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
                 onBack = { nav.popBackStack() },
                 onGoogle = { vm.signInWith(SocialProvider.GOOGLE) },
                 onApple = { vm.signInWith(SocialProvider.APPLE) },
-                onEmail = { nav.navigate(Routes.EMAIL_SIGNUP) },
+                onEmail = { vm.clearPassword(); nav.navigate(Routes.EMAIL_SIGNUP) },
                 onPhone = { nav.navigate(Routes.PHONE) },
-                onLogIn = { nav.navigate(Routes.LOGIN) { launchSingleTop = true } },
+                onLogIn = { vm.clearPassword(); nav.switchTo(Routes.LOGIN, Routes.CREATE_ACCOUNT) },
                 onTerms = { uriHandler.openUri(TERMS_URL) },
                 onPrivacy = { uriHandler.openUri(PRIVACY_URL) },
             )
@@ -63,9 +63,7 @@ fun NavGraphBuilder.authGraph(nav: NavHostController) {
                 onGoogle = { vm.signInWith(SocialProvider.GOOGLE) },
                 onApple = { vm.signInWith(SocialProvider.APPLE) },
                 onPhone = { nav.navigate(Routes.PHONE) },
-                onCreateAccount = {
-                    nav.navigate(Routes.CREATE_ACCOUNT) { popUpTo(Routes.LOGIN) { inclusive = true } }
-                },
+                onCreateAccount = { vm.clearPassword(); nav.switchTo(Routes.CREATE_ACCOUNT, Routes.LOGIN) },
             )
         }
 
@@ -178,4 +176,14 @@ private fun AuthEventsEffect(vm: AuthViewModel, nav: NavHostController) {
 /** Contract edge: popBackStack(LOGIN, false). Falls back to opening LOGIN if it is somehow not on the stack. */
 private fun NavHostController.backToLogIn() {
     if (!popBackStack(Routes.LOGIN, inclusive = false)) navigate(Routes.LOGIN)
+}
+
+/**
+ * Swaps [from] for [target] without stacking duplicates: if [target] is already below on the stack, pop back to it
+ * (Create account -> Log in -> Create account -> ...); otherwise replace [from] with it.
+ */
+private fun NavHostController.switchTo(target: String, from: String) {
+    if (!popBackStack(target, inclusive = false)) {
+        navigate(target) { popUpTo(from) { inclusive = true } }
+    }
 }

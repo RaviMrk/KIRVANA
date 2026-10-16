@@ -92,6 +92,14 @@ class AuthViewModelTest {
         assertEquals("margaret.ellis@gmail.com", vm.state.value.email)
     }
 
+    @Test
+    fun `clearPassword empties the password and its rules`() {
+        vm.onPasswordChange("Str0ng!pass")
+        vm.clearPassword()
+        assertEquals("", vm.state.value.password)
+        assertTrue(vm.state.value.passwordRules.isEmpty())
+    }
+
     // ---- password + canCreateAccount -------------------------------------
 
     @Test
