@@ -241,4 +241,62 @@ class OtpViewModelTest {
         assertEquals(expiresBefore, vm.ui.expiresInSec)
         assertEquals(30, vm.ui.resendInSec)
     }
+
+    // ---- latency > 0 interleavings ---------------------------------------
+
+    private val slowAuth = MockAuthRepository(clock, latencyMs = 600)
+
+    private suspend fun TestScope.slowVm(): OtpViewModel {
+        slowAuth.sendCode(OtpChannel.SMS, phone)
+        val vm = OtpViewModel(OtpChannel.SMS, phone, slowAuth, clock, SavedStateHandle())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        runCurrent()
+        return vm
+    }
+
+    @Test fun `resend during Verifying is refused and Success survives`() = runTest {
+        val vm = slowVm()
+        elapse(61_000)                                   // cooldown over
+        type(vm, MockAuthRepository.MOCK_CODE)
+        vm.verify(); runCurrent()
+        assertEquals(OtpStatus.Verifying, vm.ui.status)
+        assertFalse(vm.ui.canResend)
+        advanceTimeBy(100); runCurrent()
+        vm.resend(); runCurrent()
+        advanceTimeBy(1_000); runCurrent()
+        assertEquals(OtpStatus.Success, vm.ui.status)
+        advanceTimeBy(1_000); runCurrent()
+        assertEquals(OtpStatus.Success, vm.ui.status)
+    }
+
+    @Test fun `verify while a resend is in flight is refused`() = runTest {
+        val vm = slowVm()
+        elapse(61_000)
+        type(vm, MockAuthRepository.MOCK_CODE)
+        vm.resend(); runCurrent()
+        assertTrue(vm.ui.sending)
+        assertFalse(vm.ui.canVerify)
+        vm.verify(); runCurrent()
+        assertTrue(vm.ui.status != OtpStatus.Verifying)
+        advanceTimeBy(1_000); runCurrent()
+        assertEquals(OtpStatus.Default, vm.ui.status)    // reissue completed cleanly
+        assertEquals("", vm.ui.code)
+    }
+
+    @Test fun `a failing sendCode resets sending and keeps the timers`() = runTest {
+        val failing = object : com.example.kirvana.data.auth.AuthRepository by auth {
+            override suspend fun sendCode(channel: OtpChannel, destination: String): Result<Unit> =
+                throw IllegalStateException("boom")
+        }
+        auth.sendCode(OtpChannel.SMS, phone)
+        val vm = OtpViewModel(OtpChannel.SMS, phone, failing, clock, SavedStateHandle())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        runCurrent()
+        elapse(61_000)
+        val expires = vm.ui.expiresInSec
+        vm.resend(); runCurrent()
+        assertFalse(vm.ui.sending)
+        assertEquals(expires, vm.ui.expiresInSec)
+        assertEquals(0, vm.ui.resendInSec)
+    }
 }

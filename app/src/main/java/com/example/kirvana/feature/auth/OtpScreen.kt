@@ -168,7 +168,7 @@ private fun Timers(state: OtpUiState, onResend: () -> Unit) {
                 LinkButton(text = OtpCopy.RESEND_CODE, onClick = onResend)
             } else {
                 Text(
-                    text = OtpCopy.resendIn(state.resendInSec),
+                    text = if (state.resendInSec == 0) OtpCopy.RESEND_CODE else OtpCopy.resendIn(state.resendInSec), // cooldown over but busy: plain, non-tappable
                     modifier = Modifier
                         .heightIn(min = Dimens.MinTouch)
                         .wrapContentHeight(Alignment.CenterVertically)

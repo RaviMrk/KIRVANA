@@ -13,6 +13,7 @@ import com.example.kirvana.data.auth.MockAuthRepository
 import com.example.kirvana.data.auth.OtpChannel
 import com.example.kirvana.data.auth.VerifyResult
 import com.example.kirvana.di.appContainer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,8 +47,8 @@ data class OtpUiState(
     val focusRequests: Int = 0,
     val sending: Boolean = false,
 ) {
-    val canVerify: Boolean get() = status == OtpStatus.Entering && code.length == OtpViewModel.OTP_LENGTH
-    val canResend: Boolean get() = resendInSec == 0 && !sending
+    val canVerify: Boolean get() = status == OtpStatus.Entering && code.length == OtpViewModel.OTP_LENGTH && !sending
+    val canResend: Boolean get() = resendInSec == 0 && !sending && status != OtpStatus.Verifying
     val timersVisible: Boolean
         get() = status == OtpStatus.Default || status == OtpStatus.Entering ||
             status == OtpStatus.Verifying || status is OtpStatus.Error
@@ -80,6 +81,7 @@ class OtpViewModel(
     )
 
     private val core = MutableStateFlow(restoreCore())
+    private var generation = 0
 
     /** Ticks once a second while someone collects [state]. It stops 5s after the UI goes away. */
     private val ticker = flow {
@@ -105,6 +107,7 @@ class OtpViewModel(
     fun verify() {
         val snapshot = core.value
         if (!snapshot.toUi(clock.now()).canVerify) return
+        val startGen = ++generation
         core.update { it.copy(phase = Phase.Verifying) }
         viewModelScope.launch {
             val next = when (val result = auth.verifyCode(snapshot.code)) {
@@ -113,7 +116,8 @@ class OtpViewModel(
                 VerifyResult.Expired -> Phase.ServerExpired
                 VerifyResult.Locked -> Phase.Locked
             }
-            core.update { it.copy(phase = next) }
+            // Drop the result if a newer verify/reissue started meanwhile.
+            if (generation == startGen) core.update { it.copy(phase = next) }
         }
     }
 
@@ -138,10 +142,22 @@ class OtpViewModel(
     }
 
     private fun reissue() {
-        if (core.value.sending) return
+        if (core.value.sending || current().status == OtpStatus.Verifying) return
+        val startGen = ++generation
         core.update { it.copy(sending = true) }
         viewModelScope.launch {
-            auth.sendCode(channel, destination)            // resets tries to 3 in the repository
+            val sent = try {
+                auth.sendCode(channel, destination).isSuccess   // resets tries to 3 in the repository
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            }
+            if (!sent || generation != startGen) {
+                // Failure or stale: keep the old timers and code, only clear the busy flag.
+                core.update { it.copy(sending = false) }
+                return@launch
+            }
             val now = clock.now()
             val expiresAt = now + CODE_TTL_MS
             val resendAt = now + RESEND_COOLDOWN_MS
