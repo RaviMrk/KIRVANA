@@ -1,5 +1,13 @@
 package com.example.kirvana.feature.auth
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -7,91 +15,98 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import com.example.kirvana.data.auth.OtpChannel
+import com.example.kirvana.data.auth.SocialProvider
 import com.example.kirvana.navigation.MainTab
 import com.example.kirvana.navigation.Routes
 import com.example.kirvana.navigation.StubScreen
 import com.example.kirvana.navigation.enterMain
 import com.example.kirvana.navigation.finishAuth
 
+private const val TERMS_URL = "https://kirvana.example/terms"
+private const val PRIVACY_URL = "https://kirvana.example/privacy"
+
 fun NavGraphBuilder.authGraph(nav: NavHostController) {
-    navigation(startDestination = Routes.CREATE_ACCOUNT, route = Routes.AUTH_GRAPH) {
-        composable(Routes.CREATE_ACCOUNT) {
-            StubScreen(
-                "S-04 Create account",
-                "Continue with Google" to { nav.finishAuth() },
-                "Continue with Apple" to { nav.finishAuth() },
-                "Continue with email" to { nav.navigate(Routes.EMAIL_SIGNUP) },
-                "Continue with phone" to { nav.navigate(Routes.PHONE) },
-                "Log in" to { nav.navigate(Routes.LOGIN) },
+    navigation(route = Routes.AUTH_GRAPH, startDestination = Routes.CREATE_ACCOUNT) {
+
+        composable(Routes.CREATE_ACCOUNT) { entry ->
+            val vm = authViewModel(nav, entry)
+            val state by vm.state.collectAsStateWithLifecycle()
+            AuthEventsEffect(vm, nav)
+            val uriHandler = LocalUriHandler.current
+            CreateAccountScreen(
+                socialLoading = state.socialLoading,
+                onBack = { nav.popBackStack() },
+                onGoogle = { vm.signInWith(SocialProvider.GOOGLE) },
+                onApple = { vm.signInWith(SocialProvider.APPLE) },
+                onEmail = { nav.navigate(Routes.EMAIL_SIGNUP) },
+                onPhone = { nav.navigate(Routes.PHONE) },
+                onLogIn = { nav.navigate(Routes.LOGIN) { launchSingleTop = true } },
+                onTerms = { uriHandler.openUri(TERMS_URL) },
+                onPrivacy = { uriHandler.openUri(PRIVACY_URL) },
             )
         }
-        composable(Routes.LOGIN) {
-            StubScreen(
-                "S-05 Log in",
-                "Log in" to { nav.enterMain(MainTab.HOME) },
-                "Forgot password?" to { nav.navigate(Routes.forgotPassword("")) },
-                "Create account" to {
+
+        composable(Routes.LOGIN) { entry ->
+            val vm = authViewModel(nav, entry)
+            val state by vm.state.collectAsStateWithLifecycle()
+            AuthEventsEffect(vm, nav)
+            LoginScreen(
+                state = state,
+                onBack = { nav.popBackStack() },
+                onEmailChange = vm::onEmailChange,
+                onEmailBlur = vm::onEmailBlur,
+                onPasswordChange = vm::onPasswordChange,
+                onForgotPassword = { nav.navigate(Routes.forgotPassword(state.email)) },
+                onLogIn = vm::logIn,
+                onGoogle = { vm.signInWith(SocialProvider.GOOGLE) },
+                onApple = { vm.signInWith(SocialProvider.APPLE) },
+                onPhone = { nav.navigate(Routes.PHONE) },
+                onCreateAccount = {
                     nav.navigate(Routes.CREATE_ACCOUNT) { popUpTo(Routes.LOGIN) { inclusive = true } }
                 },
             )
         }
+
         composable(Routes.EMAIL_SIGNUP) {
-            StubScreen(
-                "S-06 Sign up with email",
-                "Create account" to { nav.navigate(Routes.otp(OtpChannel.EMAIL)) },
-            )
+            StubScreen("S-06 Email sign-up", "Create account" to { nav.navigate(Routes.otp(OtpChannel.EMAIL)) })
         }
         composable(Routes.PHONE) {
-            StubScreen(
-                "S-07 Phone number",
-                "Send code" to { nav.navigate(Routes.otp(OtpChannel.SMS)) },
-            )
+            StubScreen("S-07 Phone", "Send code" to { nav.navigate(Routes.otp(OtpChannel.SMS)) })
+        }
+        composable(Routes.OTP, arguments = listOf(navArgument("channel") { type = NavType.StringType })) {
+            StubScreen("S-08 OTP", "Continue" to { nav.finishAuth() })
         }
         composable(
-            route = Routes.OTP,
-            arguments = listOf(navArgument("channel") { type = NavType.StringType }),
-        ) { entry ->
-            val channel = entry.arguments?.getString("channel").orEmpty()
-            StubScreen(
-                "S-08 Verify code · $channel",
-                "Continue" to { nav.finishAuth() },
-                "Change number or email" to {
-                    nav.popBackStack()
-                    Unit
-                },
-            )
-        }
-        composable(
-            route = Routes.FORGOT_PASSWORD,
-            arguments = listOf(
-                navArgument("email") {
-                    type = NavType.StringType
-                    defaultValue = ""
-                },
-            ),
+            Routes.FORGOT_PASSWORD,
+            arguments = listOf(navArgument("email") { type = NavType.StringType; defaultValue = "" }),
         ) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
-            StubScreen(
-                "S-09a Forgot password",
-                "Send" to { nav.navigate(Routes.checkEmail(email.ifBlank { "margaret.ellis@gmail.com" })) },
-                "Back to log in" to {
-                    nav.popBackStack(Routes.LOGIN, inclusive = false)
-                    Unit
-                },
-            )
+            StubScreen("S-09a Forgot password", "Send reset link" to { nav.navigate(Routes.checkEmail(email)) })
         }
-        composable(
-            route = Routes.CHECK_EMAIL,
-            arguments = listOf(navArgument("email") { type = NavType.StringType }),
-        ) { entry ->
-            val email = entry.arguments?.getString("email").orEmpty()
-            StubScreen(
-                "S-09b Check your email · $email",
-                "Back to log in" to {
-                    nav.popBackStack(Routes.LOGIN, inclusive = false)
-                    Unit
-                },
-            )
+        composable(Routes.CHECK_EMAIL, arguments = listOf(navArgument("email") { type = NavType.StringType })) {
+            StubScreen("S-09b Check email", "Back to log in" to { nav.popBackStack(Routes.LOGIN, false) })
+        }
+    }
+}
+
+/** Graph-scoped AuthViewModel: one instance is shared by every destination inside `auth`. */
+@Composable
+private fun authViewModel(nav: NavHostController, entry: NavBackStackEntry): AuthViewModel {
+    val parentEntry = remember(entry) { nav.getBackStackEntry(Routes.AUTH_GRAPH) }
+    return viewModel(parentEntry, factory = AuthViewModel.Factory)
+}
+
+/** Collects one-shot navigation events while this destination is on screen. */
+@Composable
+private fun AuthEventsEffect(vm: AuthViewModel, nav: NavHostController) {
+    LaunchedEffect(vm) {
+        vm.events.collect { event ->
+            when (event) {
+                AuthEvent.LoggedIn -> nav.enterMain(MainTab.HOME)
+                AuthEvent.SocialSignedIn -> nav.finishAuth()
+                AuthEvent.EmailCodeSent -> nav.navigate(Routes.otp(OtpChannel.EMAIL))
+                AuthEvent.SmsCodeSent -> nav.navigate(Routes.otp(OtpChannel.SMS))
+            }
         }
     }
 }
