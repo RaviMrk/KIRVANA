@@ -44,7 +44,7 @@ class WelcomeScreenTest {
     fun showsHeroImageAndFeatureCards() {
         launch()
         rule.onNodeWithText("Know your heart with ease").assertIsDisplayed()
-        rule.onNodeWithContentDescription("Smiling cardiologist").assertIsDisplayed()
+        rule.onNodeWithTag(WELCOME_HERO_PLACEHOLDER_TAG).assertIsDisplayed()
         rule.onNodeWithText("Check your risk").assertIsDisplayed()
         rule.onNodeWithText("10 minutes").assertIsDisplayed()
         rule.onNodeWithText("See a doctor").assertIsDisplayed()

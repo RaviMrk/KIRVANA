@@ -1,6 +1,5 @@
 package com.example.kirvana.feature.entry
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,10 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -71,6 +68,7 @@ import com.example.kirvana.ui.theme.KirvanaTheme
 import com.example.kirvana.ui.theme.kShadow
 import kotlinx.coroutines.launch
 
+internal const val WELCOME_HERO_PLACEHOLDER_TAG = "welcome_hero_placeholder"
 internal const val WELCOME_FEATURE_CHECK_TAG = "welcome_feature_check"
 internal const val WELCOME_FEATURE_DOCTOR_TAG = "welcome_feature_doctor"
 internal const val PRIVACY_SHEET_TITLE = "How we keep your data safe"
@@ -111,14 +109,13 @@ fun WelcomeScreen(
                 color = KColors.Ink,
                 modifier = Modifier.semantics { heading() },
             )
-            Image(
-                painter = painterResource(R.drawable.doctor),
-                contentDescription = "Smiling cardiologist",
-                contentScale = ContentScale.Crop,
+            // Grey placeholder until the final hero image is supplied.
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
-                    .clip(KShapes.FeatureCard),
+                    .background(KColors.OutlineVariant, KShapes.FeatureCard)
+                    .testTag(WELCOME_HERO_PLACEHOLDER_TAG),
             )
             FeatureCards()
         }
